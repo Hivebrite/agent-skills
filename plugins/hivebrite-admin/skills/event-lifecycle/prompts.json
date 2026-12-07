@@ -1,0 +1,77 @@
+[
+  {
+    "category": "Events and programs",
+    "prompt": "Create [EVENT NAME] every [CADENCE] at [TIME] [TIMEZONE] for [MONTH(S)], starting [DATE]. Keep them all unpublished drafts.",
+    "why": "Creating event recurrences one by one is tedious. This handles the series in a single prompt."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Create [EVENT NAME] in the [GROUP NAME] group, every first [DAY] of the month at [TIME] [TIMEZONE] for all of [YEAR]. Keep them unpublished.",
+    "why": "Group-scoped events appear in the group's Events tab, not the general network list. Use this for team meetings or cohort sessions where you don't want noise in the main feed. Good to know: group-scoped creation is being refined, so confirm the events landed in the right group before publishing."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Duplicate event [EVENT ID], change the date to [DATE], update the title to [TITLE], and keep it unpublished.",
+    "why": "The native duplication does not let you change the title of the copy, which makes it tedious. This prompt works around that."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Add the following users as RSVPs (status: participation pending) to event [EVENT ID]: [NAME / EMAIL list]. Do not send confirmation emails.",
+    "why": "There are no bulk actions to add participants in the admin panel today. Import only exists for ticketed events and is not the easiest experience."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Is [NAME / EMAIL] registered for event [EVENT ID]? What is their current participation status?",
+    "why": "Quickly confirm a VIP member is registered for an event."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Mark the following members as 'attended' in event [EVENT ID]: [NAME1], [NAME2], [NAME3].",
+    "why": "There is no easy way to do this in the admin panel today."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "For event [EVENT ID], here is the list of people who attended: [NAME/EMAIL LIST]. Mark these as 'attended' and mark everyone else currently registered as 'did not attend'.",
+    "why": "Reconcile a full attendee list against your registrations in one pass."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "For event [EVENT ID], show me a summary: how many attended, how many did not attend, and how many are still pending.",
+    "why": "A fast attendance snapshot without exporting anything."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Which members registered for events but have a 0% attendance rate over the last [X] months? List them with their [LOCATION, EMAIL, ETC.].",
+    "why": "Serial no-shows are a distinct segment from \"not yet interested.\" Targeting them separately avoids fatiguing your general list, and often surfaces a format mismatch (time zone, online-averse) rather than disinterest."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Before I launch [EVENT NAME / EVENT ID] next week, who are my top [N] most active members who haven't RSVP'd yet?",
+    "why": "Personal invitations from admins convert much better than bulk email. The key is reaching people before the event is announced broadly. Engagement score is a good proxy for \"likely to respond.\""
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "I have a recurring event. Here are the last 6 event IDs in order: [ID1, ID2, ID3, ID4, ID5, ID6]. Which members attended at least 2 of the first 3 but none of the last 3?",
+    "why": "Surfaces your drop-offs: members who were coming and then stopped."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Which groups of 3 or more members consistently attend events together? Show me the most stable clusters.",
+    "why": "Reveals the social clusters that keep members coming back, so you can nurture them."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Event [EVENT ID] just ended. List everyone who attended and draft a short thank-you message with a call to action to [JOIN GROUP / RSVP TO NEXT EVENT / OTHER ACTION].",
+    "why": "Turn attendance into the next step while the event is still fresh."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "For event [EVENT ID], list everyone who registered but did not attend. Draft a short 'sorry you missed it' message with a link to the next event, and give me their email addresses.",
+    "why": "Recover no-shows with a warm, low-pressure follow-up."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Before I launch [EVENT NAME] next week, who are my top 50 most active members who haven't RSVP'd yet? Draft a personal invitation for them.",
+    "why": "Personal invitations convert far better than bulk email, and work best sent before the broad announcement."
+  }
+]

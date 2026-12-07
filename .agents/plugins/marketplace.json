@@ -15,6 +15,30 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Development"
+    },
+    {
+      "name": "hivebrite-admin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/hivebrite-admin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "hivebrite-member",
+      "source": {
+        "source": "local",
+        "path": "./plugins/hivebrite-member"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
     }
   ]
 }

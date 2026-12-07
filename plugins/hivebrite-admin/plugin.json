@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hivebrite-admin",
+  "version": "1.0.0",
+  "description": "Skills for Hivebrite community admins: segmentation, events, briefings, health audits, membership, engagement, groups, mentoring, donations, comms, content and governance. Requires the Hivebrite Admin connector; some skills also use the Hivebrite User connector.",
+  "author": {
+    "name": "Hivebrite",
+    "url": "https://support.hivebrite.com"
+  },
+  "repository": "https://github.com/Hivebrite/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "hivebrite",
+    "community",
+    "mcp",
+    "admin",
+    "alumni",
+    "events",
+    "membership",
+    "engagement"
+  ],
+  "homepage": "https://support.hivebrite.com/hc/en-us/articles/28771152290076-Prompt-library-for-the-Hivebrite-Admin-MCP"
+}

@@ -9,6 +9,8 @@ Claude, Codex, Cursor, GitHub Copilot, Gemini CLI and any other assistant that r
 
 | Plugin | For | What it needs |
 |---|---|---|
+| [`hivebrite-admin`](plugins/hivebrite-admin) | Community admins who run their community from an AI assistant | The Hivebrite Admin connector, and the Hivebrite User connector for actions taken as yourself |
+| [`hivebrite-member`](plugins/hivebrite-member) | Community members who use their community from an AI assistant | The Hivebrite User connector |
 | [`hivebrite-api-migration`](plugins/hivebrite-api-migration) | Developers whose integrations call Admin API v1, v2 or v3 | A coding assistant that can edit files and run commands |
 
 Install only the plugins you need. Your assistant reads every installed skill's description at the
@@ -78,13 +80,26 @@ instead of `main`.
 
 ## The plugins
 
+### `hivebrite-admin`
+
+Runs your community through the Hivebrite Admin connector: briefings, health audits, segments,
+events, groups, campaigns, content, moderation, memberships, donations and mentoring, each change
+shown and confirmed before it is made. Admins connect the Hivebrite User connector too, for what
+they do as themselves. See [its README](plugins/hivebrite-admin/README.md), and how to connect in
+[docs.hivebrite.com/mcp/admin/get-started.html](https://docs.hivebrite.com/mcp/admin/get-started.html).
+
+### `hivebrite-member`
+
+Keeps up with and takes part in your community through the Hivebrite User connector, as you. See
+[its README](plugins/hivebrite-member/README.md), and how to connect in
+[docs.hivebrite.com/mcp/user/get-started.html](https://docs.hivebrite.com/mcp/user/get-started.html).
+
 ### `hivebrite-api-migration`
 
 Moves code that calls Admin API v1, v2 or v3 to v3.1 or v4 before those versions stop working on
 **15 February 2027**. See [its README](plugins/hivebrite-api-migration/README.md).
 
-More plugins will follow, for community admins and members using the Hivebrite connectors, and for
-developers building on the partner API.
+More plugins will follow, for developers building on the partner API.
 
 ## Documentation and support
 
@@ -92,6 +107,8 @@ developers building on the partner API.
 - Release notes, API release notes and the API migration guide:
   [yourhivebrite.zendesk.com](https://yourhivebrite.zendesk.com/hc/en-us)
 - API reference: [docs.hivebrite.com/partner/admin](https://docs.hivebrite.com/partner/admin)
+- Hivebrite connectors (MCP): [docs.hivebrite.com/mcp/admin](https://docs.hivebrite.com/mcp/admin) and
+  [docs.hivebrite.com/mcp/user](https://docs.hivebrite.com/mcp/user)
 - Questions and problems: open a ticket at [support.hivebrite.com](https://support.hivebrite.com).
   Issues on this repository are not monitored.
 - Security: see [SECURITY.md](SECURITY.md).

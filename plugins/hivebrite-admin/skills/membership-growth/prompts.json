@@ -1,0 +1,32 @@
+[
+  {
+    "category": "Engage and grow",
+    "prompt": "List members whose paid membership expires in the next 30 days and don't have auto-renewal enabled. For each, show their plan name, price, and last login date.",
+    "why": "Most membership churn is passive: members forget to renew rather than choosing to leave. A 30-day window gives you time to reach them personally, and networks that send a targeted reminder tend to retain more members than those relying on automated emails alone."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Show me members on plans above [AMOUNT]/year who haven't logged in for 45+ days and have no upcoming event bookings.",
+    "why": "A high-paying member going quiet is an early churn signal worth catching weeks before expiry. A message from a real person works where a generic re-engagement email will not."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Find members on free plans who've attended at least 2 events or posted in the community in the last 60 days. Draft a contextual upgrade message for each that references what they actually did.",
+    "why": "The best upgrade message is not \"become a member\" but \"you've been to 3 events this year; here's what you'd unlock.\" Personalized conversion messages convert far better than generic upgrade campaigns, and the MCP has the activity data to make this personal at scale."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "List members who completed the entry payment but haven't logged in since joining. Draft a dedicated welcome sequence for them.",
+    "why": "Entry-payment members paid before they saw the community, so they have high intent. If they go dark in the first week it is usually an onboarding gap, not a motivation problem."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Show me which membership plans have had zero purchases in the last 6 months, and which have fewer than 5 active subscribers. Flag any with duplicate durations or pricing inconsistencies.",
+    "why": "Plan sprawl is invisible until it becomes a problem. A quarterly audit keeps your catalogue clean and stops members choosing the wrong plan by mistake."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Which membership subscribers are within 30 days of renewal but haven't logged in during the last 60 days? Draft a re-engagement email and add them as recipients.",
+    "why": "Reaching lapsing members 30 days before renewal, and reminding them of the community's value, works better than waiting until renewal day when it is often too late."
+  }
+]

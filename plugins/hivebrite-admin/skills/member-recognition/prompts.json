@@ -1,0 +1,12 @@
+[
+  {
+    "category": "Engage and grow",
+    "prompt": "Who are my top 10 most engaged members over the last 30 days? Use the engagement score ranking, show each member's name and score, and suggest two ways I could recognize them publicly.",
+    "why": "Reveals your most engaged members and who your next community leaders could be."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Find my top contributors over the last 30 days using the engagement ranking, then create and publish a live-feed leaderboard post celebrating them by name.",
+    "why": "Turn your most active members into your loudest advocates. A public leaderboard pulls in re-engagement."
+  }
+]

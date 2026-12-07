@@ -5,7 +5,7 @@
     "url": "https://support.hivebrite.com"
   },
   "metadata": {
-    "description": "Official Hivebrite skills for AI assistants, starting with the migration of Admin API integrations to v3.1 and v4."
+    "description": "Official Hivebrite skills for AI assistants: run your community as an admin, take part as a member, and migrate Admin API integrations to v3.1 and v4."
   },
   "plugins": [
     {
@@ -21,6 +21,38 @@
         "v3.1",
         "v4",
         "oauth2"
+      ]
+    },
+    {
+      "name": "hivebrite-admin",
+      "source": "./plugins/hivebrite-admin",
+      "description": "Run your community conversationally through the Hivebrite Admin connector.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "hivebrite",
+        "community",
+        "mcp",
+        "admin",
+        "alumni",
+        "events",
+        "membership",
+        "engagement"
+      ]
+    },
+    {
+      "name": "hivebrite-member",
+      "source": "./plugins/hivebrite-member",
+      "description": "Keep up with and act in your community through the Hivebrite User connector.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "hivebrite",
+        "community",
+        "mcp",
+        "member",
+        "feed",
+        "networking"
       ]
     }
   ]

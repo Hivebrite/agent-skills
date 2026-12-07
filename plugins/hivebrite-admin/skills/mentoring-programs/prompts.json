@@ -1,0 +1,22 @@
+[
+  {
+    "category": "Events and programs",
+    "prompt": "Which mentors in [PROGRAM NAME] have been matched for more than 30 days but haven't had any recorded activity? List them with their mentee and flag for follow-up.",
+    "why": "Unstarted matches are the biggest drop-off point in mentoring. A nudge at day 30 recovers a meaningful share of stalled pairs."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "How many mentees applied to [PROGRAM NAME] but haven't been matched yet? How long have they been waiting on average?",
+    "why": "Keeps your matching backlog visible so no applicant is left waiting."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Who in the network has a complete profile and is not enrolled in any mentoring program? Draft an invitation to apply as a mentor.",
+    "why": "Eligible members who completed their profile are a high-conversion segment for program growth."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Give me a health snapshot of [PROGRAM NAME]: total active pairs, average session count per pair, % of mentees with at least 1 session, and pairs with no activity in 21 days.",
+    "why": "One view of whether the program is actually working, not just how many people signed up."
+  }
+]

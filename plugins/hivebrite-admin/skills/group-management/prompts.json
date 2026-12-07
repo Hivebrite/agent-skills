@@ -1,0 +1,52 @@
+[
+  {
+    "category": "Events and programs",
+    "prompt": "List all groups where the group leader (last assigned admin) hasn't logged in for more than 45 days, so I can reassign or reactivate them.",
+    "why": "Leaderless groups decay faster than those with active leaders. This is the accountability check no dashboard currently surfaces."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Which members are group admins in more than 3 groups at once? List them so I can redistribute or promote co-leaders.",
+    "why": "Admin overload is invisible from the outside. A member managing 4+ groups rarely does any of them well. Redistributing before burnout is easier than reviving a group afterward."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Show me the top 5 groups by member count and the top 5 by activity (posts in the last 30 days). Flag any group that appears in one list but not the other.",
+    "why": "Large groups are not always active groups. This split shows where your content investment is actually landing."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Find all groups that have not had a new member join in the last 60 days. For each, tell me the current member count and last activity date.",
+    "why": "Growth stagnation is often the first sign of relevance decay. It tells you where to invest in visibility or repositioning before members start leaving."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "For each of my groups, show: members who logged in this month, posts in the last 30 days, and whether the group admin has posted in the last 60 days. Flag any group that scores low on all three.",
+    "why": "A group with 200 members and 0 posts is a ghost town with a membership count. This is the foundational health check to run monthly."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Find members active in the community (3+ logins in the last 30 days) but in fewer than 2 groups. Based on their profile, suggest the 2 most relevant groups for each and draft a personalized invitation.",
+    "why": "Members in at least one group tend to stay far longer than isolated members. The MCP can cross-reference profile data with group themes to make the match specific, not generic."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Find members who posted or commented 5+ times in the last 60 days but hold no group admin or moderator role. Based on what they engage with, suggest which group they'd be best placed to co-lead.",
+    "why": "Leader burnout is a top reason groups die. Identifying your next facilitators while they are still active, before you need them, is what lets communities scale past a plateau."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "List all groups with fewer than 10 active members and no posts in the last 45 days. For each, recommend one action: archive, merge (with which group), or revitalize (with a suggested first post).",
+    "why": "Group sprawl scatters engagement. Many networks carry a large share of groups that should be archived or consolidated. This prompt also tells you what to do with each one."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "List members who joined in the last 7 days and are not yet in any group. For each, suggest the top 2 groups based on their profile and draft a short welcome message with a specific group invitation.",
+    "why": "The first 7 days decide whether a new member becomes a contributor or a lurker. Getting them into a relevant group in week one is one of the most effective retention moves you have."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "For my 5 largest groups by member count, find the discussion topic that generated the most replies in the last 90 days. For each, draft a new conversation starter on that theme I can post this week.",
+    "why": "Group admins run out of content ideas, and when posting drops, members stop checking in. Recycling proven themes is a legitimate facilitation strategy."
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "category": "Communicate",
+    "prompt": "Find members who haven't received any email from us in the last 90 days. Draft a lightweight 'check-in' campaign to re-activate discussion.",
+    "why": "Re-open the conversation with members who have quietly fallen off your mailing list."
+  },
+  {
+    "category": "Communicate",
+    "prompt": "Find all members who engaged for the first time this week and draft a campaign with a warm welcome.",
+    "why": "Meet new engagers at the exact moment they raise their hand."
+  },
+  {
+    "category": "Communicate",
+    "prompt": "Email all participants of event [EVENT ID] to warn them we changed the event time.",
+    "why": "Send an operational update to exactly the right list, fast."
+  }
+]

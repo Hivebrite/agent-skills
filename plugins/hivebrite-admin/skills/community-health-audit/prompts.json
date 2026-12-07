@@ -1,0 +1,17 @@
+[
+  {
+    "category": "Engage and grow",
+    "prompt": "Which members have not logged in in the last 60 days? Check the last actions they performed before this and suggest re-engagement actions.",
+    "why": "Detect members who were active and then went quiet, and get recommendations to re-engage them. You can then ask the assistant to carry out the nudges it suggests."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Give me a health report across all my groups: member count, posts in the last 30 days, last event date. Flag any that look dormant or at risk, and suggest a revival plan.",
+    "why": "Group health at scale is hard to monitor. Networks with many groups can run a weekly scan, spot at-risk groups, and act before members drift away."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Which groups have fewer than 10 members and no activity in 60 days? For each, give me a recommendation: archive, merge, or revive, with a suggested next action.",
+    "why": "Pruning inactive groups improves the experience for active members and reduces admin load."
+  }
+]

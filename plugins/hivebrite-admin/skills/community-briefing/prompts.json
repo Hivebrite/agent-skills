@@ -1,0 +1,12 @@
+[
+  {
+    "category": "Engage and grow",
+    "prompt": "Give me a weekly briefing: top 3 feed posts this week by reactions and comments, new members who joined this week, events in the next 7 days, anything pending my approval, and the biggest engagement riser this week.",
+    "why": "One prompt delivers a full Monday-morning view of your community."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "List the 3 forum discussions with the most comments in the last 14 days. Identify any open questions and give a one-line summary of each, so I can decide which need an official reply.",
+    "why": "Spot the conversations that need you before they go cold. A timely official reply keeps a forum active."
+  }
+]

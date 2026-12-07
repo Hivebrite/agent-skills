@@ -1,0 +1,22 @@
+[
+  {
+    "category": "Events and programs",
+    "prompt": "Who donated to the [CAMPAIGN NAME] campaign last year but hasn't donated yet this year? Draft a personalized renewal appeal for each.",
+    "why": "Last year's donors are your warmest source of this year's gifts."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Who are my top 50 most active members who've also made a donation in the last 12 months? List them as ambassador-donor candidates.",
+    "why": "Combining engagement and giving history surfaces a segment most platforms treat separately. High-engagement donors respond far better to major-gift asks."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Which funds in my active campaign are below 50% of their target with less than 14 days remaining? Draft an urgency email for each.",
+    "why": "Focus your final push where it will move the needle."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "List all donors who gave more than [AMOUNT] in any single year but have lapsed for 2+ years. Draft a major-donor reactivation message for each.",
+    "why": "Lapsed major donors are the highest-value reactivation segment. They already know the organization; the barrier is re-engagement, not acquisition."
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "name": "hivebrite-member",
+  "version": "1.0.0",
+  "description": "Skills for Hivebrite community members: a personal digest of your community, a guided way to take part, and your own profile and settings. Requires the Hivebrite User connector.",
+  "author": {
+    "name": "Hivebrite",
+    "url": "https://support.hivebrite.com"
+  },
+  "repository": "https://github.com/Hivebrite/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "hivebrite",
+    "community",
+    "mcp",
+    "member",
+    "feed",
+    "networking"
+  ]
+}

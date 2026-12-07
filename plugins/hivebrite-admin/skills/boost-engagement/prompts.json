@@ -1,0 +1,37 @@
+[
+  {
+    "category": "Engage and grow",
+    "prompt": "Find the top 3 feed posts from the last 30 days by reactions and comments. Draft a 'Best of [MONTH]' news article with author credit and a one-line teaser for each, and pin it to the top of the feed.",
+    "why": "Celebrate your best content and give quieter members a reason to come back. A monthly \"best of\" makes a good community ritual."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Draft a news article 'Community highlights — [MONTH]' featuring the top post, the top event by attendance, and one member spotlight. Pull the data first, then draft the content.",
+    "why": "One monthly recap that makes every kind of member feel seen: best content, best-attended event, and a member story."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Find members who commented on 3+ pieces of content in the last 30 days but have never created a post. Draft a personal message inviting them to share their own perspective, referencing the topics they engaged with.",
+    "why": "Commenters who become creators multiply engagement. They already have opinions, they just haven't been invited. A specific nudge (\"you've been commenting on leadership topics, we'd love your take\") beats a generic \"write a post.\""
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Which groups have had no new posts in the last 21 days but still have members who logged in this month? List them with member count and last post date.",
+    "why": "A silent group with active members is a facilitation gap, not an engagement gap. One conversation starter from an admin can restart it. Waiting past three weeks makes recovery harder."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Find members who attended at least one event in the last 60 days but have never posted or commented. Draft a post-event reflection message inviting them to share one takeaway.",
+    "why": "Event attendees are warm leads for deeper engagement. A \"what did you take away from [event]?\" nudge can turn a one-time attendee into a contributor. Good to know: today this prompt reads best from the network feed, so double-check the list if your community relies heavily on group posts."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Find members who were in the top 20% for engagement 3 months ago but have posted or commented fewer than 3 times in the last 30 days. List them with their previous activity level.",
+    "why": "These are former community champions, not members who were never active. A personal message recovers them at a high rate because there was a real relationship. Catching them at 30 days of silence is very different from catching them at 6 months."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "List the 10 posts from the last 90 days with the most reactions but fewer than 3 comments. For each, suggest one edit or follow-up that could turn readers into responders.",
+    "why": "Reactions without comments is a participation problem, not a reach problem. It tells you exactly where to change your editorial approach: end with a question, add a poll, tag members to respond."
+  }
+]

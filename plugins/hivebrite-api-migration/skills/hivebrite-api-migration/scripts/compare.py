@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Call the same read endpoints on the legacy API and on v3.1, and diff the response SHAPES.
+"""Call the same read endpoints on the legacy API and on v3.1, and diff the response SHAPES. For a move to
+v4, give the old and the new path as a pair: OLD=>NEW.
 
 This is the check that catches the silent breakages: a key your code reads that the v3.1 response no
 longer has (school_name -> school, topics -> groups, custom_attributes entries) returns no error,
@@ -9,12 +10,16 @@ Credentials come from the environment, never from arguments (they would land in 
   HB_ZONE             eu | us | apac | ch | eu-sandbox | us-sandbox   (use a sandbox first)
   HB_CLIENT_ID        Service App client id
   HB_CLIENT_SECRET    Service App client secret
-  HB_LEGACY_HOST      the host the legacy calls use today: https://acme.hivebrite.com, or the community's
+  HB_LEGACY_HOST      (only for legacy paths) the host the legacy calls use today: https://acme.hivebrite.com, or the community's
                       own domain for a white-label community (https://community.example.org)
-  HB_LEGACY_TOKEN     a current legacy access token (from your existing password-grant call)
+  HB_LEGACY_TOKEN     (only for legacy paths) a current legacy access token (from your existing password-grant call)
 
 Usage:
   compare.py /api/admin/v1/educations?per_page=5 /api/admin/v2/topics?per_page=5 /api/admin/v1/users/123 ...
+  compare.py "/admin/v3.1/topics?per_page=5=>/admin/v4/groups?limit=5" "/api/admin/v2/topics/12=>/admin/v4/groups/12"
+
+  A pair's old side is a legacy path (/api/admin/vX/...) or a v3.1 one (/admin/v3.1/...), its new side a
+  v3.1 or v4 path. v4 is a redesign: expect differences, and map each old key the code reads to its v4 field.
 
 Exit code: 0 = shapes identical for every path, 1 = differences found (read them), 2 = setup error.
 """
@@ -79,21 +84,36 @@ def main(paths):
         sys.exit("HB_ZONE must be one of " + ", ".join(HOSTS))
     auth, api = HOSTS[zone]
     new_tok = token(auth, need("HB_CLIENT_ID"), need("HB_CLIENT_SECRET"))
-    legacy_host, legacy_tok = need("HB_LEGACY_HOST").rstrip("/"), need("HB_LEGACY_TOKEN")
-    if not legacy_host.startswith("https://"):
-        sys.exit("HB_LEGACY_HOST must start with https://: the legacy token is sent to it")
-    # The legacy token goes only to this host: show it, so a typo in a white-label domain is caught.
-    print(f"legacy host: {legacy_host} (receives HB_LEGACY_TOKEN)", file=sys.stderr)
-    differences = False
+    jobs = []
     for p in paths:
-        if not p.startswith("/api/admin/v"):
-            print(f"skip {p}: give the legacy path, e.g. /api/admin/v1/users?per_page=5"); continue
-        v31 = "/admin/v3.1/" + p.split("/", 4)[4]
-        st_l, rid_l, b_l = call(legacy_host + p, {"Authorization": "Bearer " + legacy_tok})
+        old, _, new = p.partition("=>")
+        if not old.startswith(("/api/admin/v", "/admin/v3.1/")):
+            print(f"skip {p}: the old side is a legacy path (/api/admin/v1/users?per_page=5) or a v3.1 one"); continue
+        if not new:
+            if not old.startswith("/api/admin/v"):
+                print(f"skip {p}: a v3.1 path needs its new side, OLD=>NEW"); continue
+            new = "/admin/v3.1/" + old.split("/", 4)[4]
+        if not new.startswith(("/admin/v3.1/", "/admin/v4/")):
+            print(f"skip {p}: the new side is a /admin/v3.1/ or /admin/v4/ path"); continue
+        jobs.append((old, new))
+    legacy_host = legacy_tok = None
+    if any(o.startswith("/api/admin/v") for o, _ in jobs):
+        legacy_host, legacy_tok = need("HB_LEGACY_HOST").rstrip("/"), need("HB_LEGACY_TOKEN")
+        if not legacy_host.startswith("https://"):
+            sys.exit("HB_LEGACY_HOST must start with https://: the legacy token is sent to it")
+        # The legacy token goes only to this host: show it, so a typo in a white-label domain is caught.
+        print(f"legacy host: {legacy_host} (receives HB_LEGACY_TOKEN)", file=sys.stderr)
+    differences = not jobs
+    for p, v31 in jobs:
+        if p.startswith("/api/admin/v"):
+            st_l, rid_l, b_l = call(legacy_host + p, {"Authorization": "Bearer " + legacy_tok})
+        else:
+            st_l, rid_l, b_l = call(f"https://{api}{p}", {"Authorization": "Bearer " + new_tok})
         st_n, rid_n, b_n = call(f"https://{api}{v31}", {"Authorization": "Bearer " + new_tok})
-        print(f"\n### GET {p}  →  {v31}\nlegacy HTTP {st_l} · v3.1 HTTP {st_n} (X-Request-Id {rid_n})")
+        print(f"\n### GET {p}  →  {v31}\nold HTTP {st_l} (X-Request-Id {rid_l or '-'}) · new HTTP {st_n} (X-Request-Id {rid_n})")
         if st_n == 403:
-            print("v3.1 403: the Service App's admin lacks the Back Office module for this endpoint (reference/contract.md)")
+            print("new side 403: the Service App's admin lacks the Back Office permission for this endpoint "
+                  "(v4: error.required_permission names it; reference/contract.md)")
         if st_l != 200 or st_n != 200:
             differences = True; continue
         try:
@@ -106,9 +126,9 @@ def main(paths):
         if roots_l != roots_n:
             print(f"ROOT KEY CHANGED: {sorted(roots_l)} → {sorted(roots_n)}  (every mapping that reads the old root returns nothing)")
         if gone:
-            print("Only in legacy (code reading these gets nothing on v3.1):\n  " + "\n  ".join(gone[:60]))
+            print("Only in the old response (code reading these gets nothing on the new side):\n  " + "\n  ".join(gone[:60]))
         if new:
-            print("Only in v3.1:\n  " + "\n  ".join(new[:60]))
+            print("Only in the new response:\n  " + "\n  ".join(new[:60]))
         if typed:
             print("Type changed:\n  " + "\n  ".join(f"{k}: {s_l[k]} → {s_n[k]}" for k in typed[:40]))
         if gone or typed or roots_l != roots_n:

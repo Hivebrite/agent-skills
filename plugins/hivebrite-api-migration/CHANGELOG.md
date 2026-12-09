@@ -1,5 +1,14 @@
 # Changelog
 
+### 1.2.0
+
+- Moves code already on v3.1 to v4: the skill keeps the authentication as it is and changes only the
+  endpoints. Code on v1, v2 or v3 can go straight to v4, without writing a v3.1 version of the calls that move.
+- Groups: `/topics` moves to `/admin/v4/groups` with `--target v4`. Group followers go to the v4 group members,
+  and the group roster calls are flagged as optional moves.
+- `compare.py` compares an old path with its new one (`"OLD=>NEW"`), including v3.1 against v4, and needs no
+  legacy token when the old side is on v3.1. `smoke-test.sh` also checks v4 paths (`v4/groups?limit=1`).
+
 ### 1.0.2
 
 First release.

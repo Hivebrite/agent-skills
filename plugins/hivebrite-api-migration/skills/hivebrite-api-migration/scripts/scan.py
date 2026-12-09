@@ -78,6 +78,15 @@ CHECKS = [
 # belong to another provider (Salesforce, Google...) and are reported for a check, not counted as legacy.
 CONTEXTUAL = {"password_grant", "refresh_token"}
 BLOCKING = {"endpoint", "base_url", "legacy_token_endpoint", "password_grant", "refresh_token"}
+# /topics/{id}/followers is deprecated on v3.1 with no successor: members replace followers.
+FOLLOWERS_V31 = ("Deprecated on v3.1, no successor: add with POST /admin/v3.1/topics/users {members}, remove with "
+                 "DELETE /admin/v3.1/topics/users {users}. Adding now emails confirmed members; removing deletes "
+                 "the membership instead of marking it left (interface-changes.md)")
+FOLLOWERS_V4 = ("Deprecated on v3.1, no successor: add with POST /admin/v4/groups/{id}/members (send_confirmation_email: "
+                "false to skip the welcome email), remove with DELETE /admin/v4/groups/{id}/members (reference/v4-mode.md)")
+# Group rosters have no successor in the contract, but v4 has them per group: move them with the group calls.
+ROSTER_V4 = ("optional: no successor in the contract, but v4 adds and removes members per group with "
+             "/admin/v4/groups/{id}/members (and /members/bulk): move it with the group calls (reference/v4-mode.md)")
 V4_ONLY = {
     "push_notifications": "/admin/v4/push-notifications",
     "external_link_protection": "/admin/v4/network/external-link-protection/allowed-domains",
@@ -184,9 +193,7 @@ def interface_note(version, method, rpath):
         return "V4-ONLY", ("No v3.1 path: list each event's waiting list with GET /admin/v4/admin-events/{id}/waitlist "
                            "(ticket_id filters; pagination.total counts waiters, also per ticket for the summary)")
     if t.startswith("/topics/{}/followers"):
-        return "MOVE", ("Deprecated on v3.1, no successor: add with POST /admin/v3.1/topics/users {members}, remove with "
-                        "DELETE /admin/v3.1/topics/users {users}. Adding now emails confirmed members; removing deletes "
-                        "the membership instead of marking it left (interface-changes.md)")
+        return "MOVE", FOLLOWERS_V31
     if root == "audit_logs":
         return "V4-REQUIRED", "v3.1 audit logs sunset with v1–v3: use GET /admin/v4/audit-logs"
     if version not in ("1", "?"):
@@ -334,6 +341,16 @@ def main():
             return
         h["target"] = succ.split(" ", 1)[-1]
 
+    def plan_groups(h):
+        """Group followers and rosters, which the contract gives no successor: say where they go."""
+        t = norm(h["path"])
+        if t.startswith("/topics/{}/followers"):
+            v4 = a.target == "v4"
+            h["change"], h["note"] = "MOVE", FOLLOWERS_V4 if v4 else FOLLOWERS_V31
+            h["target"] = "/admin/v4/groups/{id}/members" if v4 else "/admin/v3.1/topics/users"
+        elif t == "/topics/users" and a.target == "v4" and not h.get("change"):
+            h["note"] = (h["note"] + "; " if h.get("note") else "") + ROSTER_V4
+
     for h in cur:
         h["target"], h["change"], h["note"] = "/admin/v3.1" + h["path"], "", ""
         info = by_tpl.get(norm(h["target"]), {})
@@ -341,6 +358,7 @@ def main():
         if pick:
             h["successor"], h["sunset"], h["deprecated"] = pick["successor"], pick["sunset"], pick["deprecated"]
         plan_v4(h)
+        plan_groups(h)
     for h in eps:
         tag, note = interface_note(h["version"], h["method"], h["path"])
         h["target"] = "/admin/v3.1" + h["path"]
@@ -351,8 +369,6 @@ def main():
             root = h["path"].strip("/").split("/")[0]
             h["target"] = (V4_ONLY[root] if root in V4_ONLY else "/admin/v4/admin-events/{id}/waitlist"
                            if root == "network_events" else "/admin/v4/audit-logs")
-        elif tag == "MOVE":
-            h["target"] = "/admin/v3.1/topics/users"
         if pick:
             h["successor"], h["sunset"], h["deprecated"] = pick["successor"], pick["sunset"], pick["deprecated"]
         elif info:
@@ -361,6 +377,7 @@ def main():
             h["note"] = (h["note"] + "; " if h["note"] else "") + "path not found in the v3.1 contract: check it"
         if tag not in ("V4-ONLY", "V4-REQUIRED", "MOVE"):
             plan_v4(h)
+        plan_groups(h)
     if a.json:
         json.dump(hits, open(a.json, "w"), indent=2)
 
@@ -396,7 +413,8 @@ def main():
     if soon:
         print(f"Endpoints in this inventory are already deprecated on v3.1, removed on {', '.join(soon)}: "
               "decide the target (v3.1 or v4) for those before rewriting.")
-    v4_left = [h for h in cur if h.get("change") in ("V4-MOVE", "V4-REQUIRED")]
+    v4_left = [h for h in cur if h.get("change") in ("V4-MOVE", "V4-REQUIRED")
+               or (a.target == "v4" and h.get("change") == "MOVE")]
     if blocking:
         print("\nStatus: LEGACY USAGE FOUND.")
         return 1

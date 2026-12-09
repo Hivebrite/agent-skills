@@ -1,9 +1,9 @@
 ---
 name: hivebrite-api-migration
-description: Migrate code that calls the Hivebrite Admin API v1, v2 or v3 (switched off on 15 February 2027) to the new API stack, in any language. Scans the codebase for every legacy call, token request and refresh-token path, rewrites them to Service App authentication and the v3.1 or v4 endpoints, applies the response-shape changes that fail silently, lists the Back Office permissions to grant, and proves the result by re-scanning to zero legacy calls, running a sandbox smoke test and diffing legacy versus new response shapes. Two targets - "v3.1" (default, the smallest change that clears the deadline) or "v4" (move each endpoint straight to its v4 replacement where one exists). Use when asked to migrate a Hivebrite integration or script, "move to v3.1", "move to the new Hivebrite API", fix a 401 or 403 after switching, or plan a move to Admin API v4.
+description: Migrate code that calls the Hivebrite Admin API v1, v2 or v3 (switched off on 15 February 2027) to the new API stack, or code already on v3.1 to v4, in any language. Scans the codebase for every legacy call, token request and refresh-token path, rewrites them to Service App authentication and the v3.1 or v4 endpoints, applies the response-shape changes that fail silently, lists the Back Office permissions to grant, and proves the result by re-scanning to zero legacy calls, running a sandbox smoke test and diffing legacy versus new response shapes. Two targets - "v3.1" (default, the smallest change that clears the deadline) or "v4" (move each endpoint straight to its v4 replacement where one exists, from v1-v3 directly or from v3.1). Use when asked to migrate a Hivebrite integration or script, "move to v3.1", "move to the new Hivebrite API", "move from v3.1 to v4", replace deprecated v3.1 endpoints, fix a 401 or 403 after switching, or plan a move to Admin API v4.
 ---
 
-# Hivebrite Admin API migration (v1 / v2 / v3 → v3.1+)
+# Hivebrite Admin API migration (v1 / v2 / v3 → v3.1 or v4, v3.1 → v4)
 
 Hivebrite Admin API **v1, v2 and v3 stop working on 15 February 2027**. The migration is mechanical:
 the same handful of changes apply to every integration, whatever the language or HTTP client. This skill
@@ -42,6 +42,19 @@ Scope: code in a repository. An integration built on a platform such as Tray, Ma
 code to scan: point the user to the migration guide, and tell them to refresh each step's cached
 response sample, or the field picker keeps offering `school_name` and `topics`.
 
+## Where the code starts
+
+The scan tells you (step 1). Each starting point takes a different path through the pipeline:
+
+| Starting point | Target | What changes | Pipeline |
+|---|---|---|---|
+| v1 / v2 / v3 | `v3.1` | the stack change, plus the v1 interface changes | every step |
+| v1 / v2 / v3 | `v4`, **directly** | the stack change, then each call with a v4 successor goes straight from its legacy form to v4, with no v3.1 version written in between; calls without one go to v3.1 | every step; step 3 follows `reference/v4-mode.md` ("Straight from v1-v3") |
+| v3.1 | `v4` | only the endpoints: authentication, token and hosts stay as they are, and the same token calls v4 | steps 1, 3, 4, 5 and 6; skip step 2 and the V1→V2 changes |
+
+A codebase can mix starting points (some calls on v3.1, a few left on v1): the scan lists both, and each
+call follows its own row.
+
 ## Target
 
 | `--target` | Result |
@@ -54,7 +67,8 @@ Both targets move the **v4-only** endpoints: push notifications, allowed domains
 If the user gave no target, ask once; default to `v3.1`. When the scan reports endpoints that are
 already deprecated on v3.1 (the scan prints their removal date; events, news and organizations are among
 them), say so while choosing: on `v3.1` those modules need a second migration before their removal date, so recommend `v4`
-for them.
+for them. Groups (`/topics`) are deprecated on v3.1 too, removed on 16 December 2027: their v4
+replacement, `/admin/v4/groups`, also adds and removes members per group.
 
 ## Pipeline
 
@@ -92,7 +106,8 @@ The exit code says where the code stands:
 Show the user the inventory and the plan (target, files to change, Back Office modules) before
 editing.
 
-### 2. Rewrite: the stack change (every integration)
+### 2. Rewrite: the stack change (every integration still on v1-v3)
+Code already on v3.1 has made this change: skip to step 3.
 Exact rules in `reference/contract.md`. Make one change per concern, in the code's existing style:
 1. **Config**: introduce `HIVEBRITE_AUTH_HOST` and `HIVEBRITE_API_HOST` (or the repo's equivalent),
    plus the client id and secret read from the environment or secret store. Sandbox versus production
@@ -125,7 +140,10 @@ For every row whose `change` column is set, apply `reference/interface-changes.m
   returns 200 and silently drops them. And the flat collection ignores `education_key`: a v1 call that
   looks an education up by external id can update or delete the wrong one (`interface-changes.md`).
 - **V4-ONLY / V4-REQUIRED**: move to the v4 endpoint shown.
-- With `--target v4`: every row with a successor, following `reference/v4-mode.md`, one module at a time.
+- With `--target v4`: every row with a successor, following `reference/v4-mode.md`, one module at a time. A
+  legacy call moves straight to v4: don't write its v3.1 version first.
+- **MOVE** (`/topics/{id}/followers`): followers are deprecated with no successor; members replace them,
+  on v3.1 (`/topics/users`) or, with `--target v4`, on `/admin/v4/groups/{id}/members`.
 
 Follow each changed response through the code: a renamed key breaks every place that reads it, not
 only the line that makes the call. Search for each old field name.
@@ -145,10 +163,16 @@ export HB_LEGACY_HOST=https://<legacy host> HB_LEGACY_TOKEN=...   # <community>.
 python3 scripts/compare.py /api/admin/v1/educations?per_page=5 /api/admin/v2/topics?per_page=5 ...
 ```
 - **smoke-test**: token → `/me` → every listed read path must return 200. A 403 names a missing
-  Back Office module: give the user the exact module to enable (`reference/contract.md`).
+  Back Office module: give the user the exact module to enable (`reference/contract.md`). Paths are
+  v3.1 by default; give the v4 ones with their prefix (`v4/groups?limit=1`).
 - **compare.py**: calls each GET on legacy and on v3.1 and prints key paths that disappeared, appeared,
   or changed type, plus any root-key change. Run it on every GET endpoint in the inventory. Any key
   "only in legacy" that the code reads is a bug the rewrite missed.
+- **compare.py for a v4 move**: give the old and the new path as a pair, `OLD=>NEW` (quoted)
+  (`"/admin/v3.1/topics?per_page=5=>/admin/v4/groups?limit=5"`, or a legacy path on the left). A v3.1 path on
+  the left needs no legacy token. v4 is a redesign, so differences are expected: map each key that
+  is only on the old side and that the code reads to its v4 field (the operation's "Migrating from Admin
+  API v3.1" paragraph in the contract names them), and check that the same records come back.
 - Then run the integration's own tests or a dry run against the sandbox.
 - Production only when the user says go.
 

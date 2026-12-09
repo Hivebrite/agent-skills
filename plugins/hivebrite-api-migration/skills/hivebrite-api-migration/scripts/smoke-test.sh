@@ -9,7 +9,8 @@
 #   HB_ZONE    : eu | us | apac | ch | eu-sandbox | us-sandbox
 #   The client id and secret are read only from the environment, and are handed to curl on its standard
 #   input, so they never appear in the shell history or in the process list. So does the access token.
-#   read_path  : zero or more READ-ONLY endpoints to GET (no leading /admin/v3.1/).
+#   read_path  : zero or more READ-ONLY endpoints to GET: v3.1 without its prefix (users?per_page=1), v4 with
+#                its version (v4/groups?limit=1).
 #                NONE   -> auth-only mode: token + aud + /me (+ a users read, informational).
 #                PATHS  -> STRICT pre-flight: EVERY listed path must return 200 or exit 1.
 #                          Run this after the Service App + config are in place and
@@ -89,10 +90,12 @@ else
 fi
 fail=0
 for p in "${paths[@]}"; do
-  code="$(curl_bearer -sS -o /dev/null -w '%{http_code}' "https://$API/admin/v3.1/$p")"
+  p="${p#/}"; p="${p#admin/}"; p="${p#v3.1/}"
+  case "$p" in v4/*) url="https://$API/admin/$p" ;; *) url="https://$API/admin/v3.1/$p" ;; esac
+  code="$(curl_bearer -sS -o /dev/null -w '%{http_code}' "$url")"
   if [ "$code" = "200" ]; then echo "OK:   $p -> 200"; continue; fi
   if [ "$strict" = 1 ]; then
-    echo "FAIL: $p -> $code (403=the admin lacks a Back Office module, see reference/contract.md; 404=wrong path or not on v3.1; 401=token/aud) — fix BEFORE switching" >&2
+    echo "FAIL: $p -> $code (403=the admin lacks a Back Office module, see reference/contract.md; 404=wrong path or not on this version; 401=token/aud) — fix BEFORE switching" >&2
     fail=1
   else
     echo "NOTE: $p -> $code — auth stack itself is proven by /me; this is a module-permission/path signal only."

@@ -69,9 +69,14 @@ set to the previous page's `pagination.end_cursor` while `pagination.has_next_pa
 **`list-group-prospects`** — the people a group wants to reach who are not members yet (invited
 or suggested), same paging. Members are never prospects.
 
-**`list-group-memberships`** still lists memberships **across several groups** (`group_ids`,
-`status`, `updated_since`, `page` and `per_page`), with singular `group_id` / `user_id` per row.
-Use it when one call must cover many groups; for one group, prefer `list-group-members`.
+**`list-network-group-members`** lists the members of **every group** in one paged list, ordered
+by `group_id` then `user_id`: filter with `group_ids[]`, `status[]` (`member`, `prospect`, `left`,
+several at once; `member` by default) and `updated_after` (exclusive), page with `page_size` (up to
+100) and `after`, and read the count from `pagination.total`. Use it when one walk must cover many
+groups, or to export every roster; for one group, prefer `list-group-members`. Match rows on
+`group_id` and `user_id`, not `id`. Some removals delete the row and never show as `left` (a removal
+from a member's profile in the back office, a deleted group or member): for an exact sync, check
+`list-audit-logs` too and walk the whole list from time to time.
 
 When `meta.scoped_by_permission` is true, the admin's rights cover only some groups or members:
 say the list is not the whole community.
@@ -228,10 +233,8 @@ two groups.
 **Adding many members at once:** `add-group-members` takes up to 1,000 ids per group;
 `bulk-update-group-members` with `action: "add"` takes up to 10,000 as one background operation
 (it needs an `Idempotency-Key`, and the result shows in `list-group-members` a few minutes later).
-Dry-run the names against members first. `create-group-membership` still places members in
-**several** groups in one call; it emails confirmed members the welcome, and it is not
-all-or-nothing (an unknown id stops it with a 422, and the people added before it stay added), so
-check every id first. **Removing members** is `bulk-update-group-members` with
+Dry-run the names against members first. Several groups take one `add-group-members` call each;
+prospects go in with `add-group-prospects`. **Removing members** is `bulk-update-group-members` with
 `action: "remove"`: removed people stay in the community and are listed as former members. Use it
 only for the people the admin named, show each one and the count, save their ids first (so they
 can be added back with `add-group-members`, with `send_confirmation_email: false` to skip the
@@ -242,8 +245,7 @@ in the back office** by the group's admins: prospects are not requests, and `lis
 community sign-up queue. When an admin asks to "approve the pending group
 requests", say this first and offer to list the group's members or prospects instead.
 
-**Use `add-group-members` (one group) or `create-group-membership` (several), not
-`create-group-follower`.** The follower tool is the old name for
+**Use `add-group-members`, not `create-group-follower`.** The follower tool is the old name for
 adding a member: it makes the person a **full member**, even in a group that asks for a join request
 (skipping that request), sends no welcome email, and its answer is empty, so nothing confirms what it
 did. Being in a group is being a member: there is no separate way to follow a group.

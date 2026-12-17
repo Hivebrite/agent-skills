@@ -7,6 +7,12 @@ metadata:
 
 # Bulk member data operations
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`,
+imports and bulk changes to members are for the community's admins. A group admin can add existing
+members to their own groups (`add-group-members`, with the group right to add members); for the
+rest, suggest asking a community admin. Never retry a refused call or reach the same data through
+another tool.
+
 This skill handles the repetitive, high-volume member work: imports, syncs and corrections across
 hundreds of members (`user` in the tools) in a few calls. Two things make it safe: **the member bulk
 tools are transactional**, and you validate before you write. Answer the admin in product names

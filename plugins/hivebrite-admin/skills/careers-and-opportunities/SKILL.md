@@ -8,7 +8,7 @@ metadata:
 # Careers, opportunities and organizations
 
 Three related areas, each worth a regular audit: **Opportunities** (`opportunity` in the tools:
-jobs, internships, volunteering…), **Projects** (`venture`) and the **Organizations** directory
+jobs, internships, volunteering…), **Projects** and the **Organizations** directory
 (`company`, `organization`). They share one data-quality point: **free-text organization names
 that are not linked to the directory.** Answer the admin in these product names.
 
@@ -174,31 +174,57 @@ reconciliation — they are the reliable join key where names are not.
 still attached to current member experiences, duplicates by name or SIREN, and organizations with no
 linked members at all.
 
-## Projects (`venture` in the tools)
+## Projects
 
-`list-ventures` manages what the back office calls **Projects**. An admin may say either word; answer
-with "projects".
+The project tools (`list-projects`, `get-project`, `create-project`, `update-project`) manage what
+the back office calls **Projects**; the older API word is `venture`, and an admin may say either.
+Answer with "projects". Ids are text. They need the admin's back-office Projects right, or the
+right to manage projects in the project's group.
 
-`list-ventures` filters: `parent` (`network` | `topic` | `all`, default `all`), `parent_id` (**required
-only when `parent=topic`**, and it is the *group* id, not a project id), `user_id`.
+`list-projects` filters: `parent_scope` (`any`, the default, `network` or `all_groups`),
+`group_ids[]` (group ids from `list-groups`), `user_ids[]` (owners), `industry_ids[]`,
+`business_stage` (`seed_startup`, `growing`, `established`, `unknown`), `updated_after` (exclusive;
+a team change does not move it) and `keyword` (words in the name, tagline, pitch, product or help;
+served by the search index, so a project written seconds ago may not show yet). Sort with `sort_by`
+(`created_at`, `updated_at`, `company_name`) and `sort_order`. Pages with `limit` (up to 100) and
+`offset`; `pagination.total` is the count. Custom field values come only with
+`expand=custom_attributes`: leave it out unless the question needs them. An admin who manages
+projects in some groups only gets `meta.scoped_by_permission: true`: that page is not the whole
+community, so say so.
 
-Returns id, `company_name`, `business_stage`, `locations`, custom field values, team summary.
-Each row carries nested collections, so send `excluded_fields` with `funding_rounds`, `team_members`,
-`customizable_attributes` and `locations` unless the question is about one of them (keep that one),
-and keep `per_page` low (25 at most).
+The team is read apart: `list-project-team-members` (project `id`) gives each member's `user_id`,
+`role` and `status` (`pending`, `accepted`, `declined`). `list-venture-team-members` still lists
+team members across projects, by `venture_id`.
 
-`create-venture`, `create-venture-team-member`, `create-group-venture` handle the write side: show
-the project (or the team member and role, or the group) and write after a yes.
-`list-venture-team-members` reads the team.
+**Writes.** Show the project, the team member or the change, and write after a yes:
 
-**Team member status:** a new team member is `pending` until confirmed. To confirm one, send
-`status: "accepted"` with `update-venture-team-member` (`approved` is refused with "Status is not
-included in the list"). Show the member and the current and new status, and confirm first.
+- `create-project` needs `company_name`, `high_level_pitch`, `product`, `on_behalf_of_user_id` (the
+  owner) and one entry in `locations`; send `group_id` for a group's project, which cannot move
+  later. Members and the owner's followers are notified unless `suppress_notifications: true`: ask
+  which the admin wants. The owner is not added to the team.
+- `update-project` sends only what changes and notifies no one. `industry_ids`, `locations` and
+  `funding_rounds` replace the stored lists, so read the project first, keep it as the backup, and
+  send the full list back with the change; `user_id` hands the project to another member.
+- `create-project-team-member` (project `id`, `user_id`, optional `role`) adds the member at once,
+  `accepted`, and emails no one. With `send_invitation: true` they are invited instead, `pending`,
+  and emailed: say so before the yes.
+- `update-project-team-member` (project `id` and `team_member_id`) changes the `role` only; show
+  the current and new role. The status cannot be set: an invited member accepts or declines on the
+  community. To confirm a pending one, the admin removes them in the back office and adds them
+  again with `create-project-team-member`.
+
+Send an `Idempotency-Key` on every project write so a retry applies once.
 
 **Useful plays:** projects with no team members (an incomplete signup), projects whose team members
-are all still `pending` (nobody confirmed), projects by `business_stage`
-(who is fundraising, who has launched), and projects whose `company_name` is missing from the
-organization directory — the same reconciliation as Play 2.
+are all still `pending` (nobody confirmed), projects by `business_stage` (who is fundraising, who
+has launched), and projects whose `company_name` is missing from the organization directory — the
+same reconciliation as Play 2.
+
+**Export.** `create-project-export` (`{}` for the community's own projects, with a column per
+custom field, or `group_id` for one group's) starts an Excel file in the background; poll
+`get-project-export` until `status` is `completed`, then hand over `download_url` before
+`expires_at`. Each call starts a new export, so send an `Idempotency-Key`. The project form (custom
+fields, built-in fields, section titles) is in `custom-fields-and-data-model`.
 
 ## Play 3 — Match opportunities to members
 
@@ -348,7 +374,7 @@ back office.
 - **Filter on the server.** `search-opportunities` for expiry, status, poster type and words;
   `list-opportunities` for a full walk or the changes since a date (`updated_after`). Never read
   the whole board to count: `get-opportunity-report` and `pagination.total` give the numbers.
-- **Say "projects".** `venture` is the tools' word for the same thing.
+- **Say "projects".** `venture` is the older API word for the same thing.
 - **`organization_id: null` is the norm, not an error.** Report it as a data-quality opportunity,
   not a bug.
 - **Expired ≠ closed.** An expired listing stays visible and keeps attracting applicants.

@@ -7,6 +7,14 @@ metadata:
 
 # Finding and counting members
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`, the
+member directory and member search are for the community's admins. A group admin can list the
+members of their own groups with `list-group-members` (with the group right to add members) and
+counts them as "in your groups"; a community-wide count comes from a community admin. When
+`list-users` is refused, `search-users` and `find-user` are refused too: don't try them, say the
+count is for a community admin and carry on. Never retry a refused call or reach the same data
+through another tool.
+
 Almost every admin task starts with "which members…". Getting the segment right is what makes the
 answer useful, and **a miscounted member total is the error to avoid above all**, because a wrong
 number still looks plausible.

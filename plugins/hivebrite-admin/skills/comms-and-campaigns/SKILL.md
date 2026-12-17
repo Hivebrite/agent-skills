@@ -7,6 +7,12 @@ metadata:
 
 # Communications and campaigns
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`, a
+group admin with the group right for email campaigns drafts and manages their groups' campaigns.
+User lists, which a campaign is sent to, belong to the community's admins: a community admin
+prepares the list or sends the campaign. Never retry a refused call or reach the same data through
+another tool.
+
 **Read this before you draft anything.** Who an email campaign (`emailing` in the tools) can be sent
 to decides the whole workflow, so settle it first and tell the admin up front, before any drafting.
 Answer in the names the admin sees: email campaigns, members, groups, community.

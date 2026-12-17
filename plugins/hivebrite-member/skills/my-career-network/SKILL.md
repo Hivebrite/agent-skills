@@ -1,6 +1,6 @@
 ---
 name: my-career-network
-description: Help a member with jobs, internships and their professional network in their Hivebrite community. Use when a member looks for a job, internship, volunteer role or project, asks about an organization, wants to find members working at an organization or in a field, or wants to apply to an opportunity.
+description: Help a member with jobs, internships and their professional network in their Hivebrite community. Use when a member looks for a job, internship, volunteer role or project, asks about an organization or who works there, applies to an opportunity, or posts, edits or deletes one of their own.
 ---
 
 # Opportunities, organizations and your professional network
@@ -97,6 +97,15 @@ attachments are emailed to the poster.
 (`group_id`). `title`, `content` (HTML) and `category_id` (from `list-opportunity-categories`) are
 required. Show the whole posting and post it after a yes; `list-my-opportunities` shows what the
 member has posted.
+
+**Changing it.** No tool edits an opportunity: the member changes it on the community's website
+or app, from the opportunity's page. Read it with `get-opportunity` to show what it says today.
+
+**Deleting it.** `delete-opportunity` deletes an opportunity the member posted, **for good**:
+nothing brings it back. Always ask the member for an explicit yes first, naming the opportunity
+("Delete your posting 'Product designer, Lyon'? This cannot be undone."), and never delete one on
+your own initiative or as part of a larger task: a listing that is out of date is better edited. One
+yes covers that one opportunity.
 
 ## Done in the community
 

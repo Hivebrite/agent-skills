@@ -1,6 +1,6 @@
 # MCP capability map — what each module covers
 
-The connectors cover most of the back office: 317 tools on the Admin MCP and 122 on the User MCP,
+The connectors cover most of the back office: 401 tools on the Admin MCP and 144 on the User MCP,
 reading and writing across every module. Some tasks stay in the back office, and knowing which ones
 before planning a workflow means nothing stops halfway.
 
@@ -20,7 +20,7 @@ This file records, module by module, what the tools do and what is done in the b
 |---|---|
 | **Almost no deletions** | One delete tool only: `remove-trusted-external-domain`. Nothing else is deleted, by design: cancel, unpublish, or archive instead. Real deletion is back-office only. Treat every write as permanent. Two bulk tools can **take members off** a group or a user list (`bulk-update-group-members` with `action: "remove"`, `bulk-update-user-list-users` with `remove` or `replace`): the people stay in the community, but use them only for the people the admin named, after an explicit yes. |
 | **Files go through storage, not the tool call** | Covers, logos, attachments, embedded news images and Media center files can be attached: `presign-upload`, an upload to storage, then `{"blob_id"}` in the write tool. The upload step needs **code execution with internet access**; without it, files are a back-office step. Files are virus-scanned after the write (seconds, up to a minute). Most image URLs serve a compressed WebP; the full-size original is at `original_url` (news covers, event cover and logo, organization images, forum, post and comment files) and `download_url` (news attachments, media files). Image originals are re-encoded on upload, so they are not byte-for-byte the file you sent; PDFs and other documents come back exactly as uploaded. One upload attaches to one record: sending the same `blob_id` to a second record is refused. See the `files-and-content-migration` skill. |
-| **Full payloads** | List tools return complete records — see `token-budget.md`. A few tools take `excluded_fields` to drop heavy fields: `list-ventures`, `get-customizable-page`, `list-emailing-campaigns`. `list-groups` does not: keep its `limit` at 10 or less. On `get-customizable-page`, send `excluded_fields: ["content", "short_description"]` unless the question is about the page body: the body alone can push the answer past the size the session accepts. |
+| **Full payloads** | List tools return complete records — see `token-budget.md`. A few tools take `excluded_fields` to drop heavy fields: `get-customizable-page`, `list-emailing-campaigns`. `list-groups` does not: keep its `limit` at 10 or less. On `get-customizable-page`, send `excluded_fields: ["content", "short_description"]` unless the question is about the page body: the body alone can push the answer past the size the session accepts. |
 | **Page size** | `per_page` is capped at **25** on every tool that has it, and a larger value is refused, not trimmed. Newer tools page differently: `limit`/`offset` (events and their registrations, news, forum, media, organizations, comments, reactions, polls; usually up to 100) or `page_size` with an `after` cursor (`list-audit-logs`, up to 100). The User MCP has no `per_page` at all. `list-users` with `per_page: 50` answers *validating "arguments": … maximum: 50/1 is greater than 25*, and `list-audit-logs` with `page_size: 101` the same way against 100. |
 | **Page budget** | If answering needs more than about **10 pages** of one list, the approach is wrong: stop, narrow the question (a filter, a group, a date window), or say that a full export belongs in the back office. Never page past `pagination.total_pages`: asking for the page after the last one is refused. |
 | **Rate limit** | About 150 calls a minute per person on each connector. Past that, calls are refused with "Too many requests" until the minute rolls over. Wait about a minute, then continue at a slower pace; never retry in a loop, because every refused retry counts against the same budget. A long loop of single calls should stay well under that pace (about 2 calls a second at most). |
@@ -132,15 +132,21 @@ export, not in a walk through `list-users`.
 **Groups:** every group row carries `member_count` · `list-group-members` and
 `list-group-prospects` read one group's roster, with `joined_at` · `add-group-members` (up to
 1,000, the group's welcome email on by default) and `bulk-update-group-members` (up to 10,000, add
-or remove) change it, and `create-group-membership` places members in several groups in one call ·
+or remove) change it, and `list-network-group-members` reads every group's roster in one paged
+list (filter `group_ids[]`, `status[]`, `updated_after`) · `add-group-prospects` adds prospects ·
 no tool reads or answers requests to join a private group (`list-approvals` is the community
 sign-up queue). See `group-management`.
 
-**Journeys** (guided step-by-step paths) are read-only: `list-journeys` gives each journey with
+**Journeys** (guided step-by-step paths): `list-journeys` gives each journey with
 `started_count`, `completed_count` and its steps, and `list-journey-progresses` who started or
 finished one (filter with `journey_ids`, `completed`, `completed_at_after`; a call with `limit: 1`
-gives the count from `pagination.total`). A community without journeys answers 403
-`forbidden_entitlement`.
+gives the count from `pagination.total`). `create-journey` makes a draft with its steps (at most
+10), `update-journey` changes one (`steps` is the full list: read it with `get-journey` first), and
+`publish-journey` / `unpublish-journey` show or hide it; nobody is notified. Journey categories (one
+row of journeys each on the journeys page) are `list-journey-categories`, `get-journey-category`,
+`create-journey-category` (`name`, optional `row_order_position`; names need not be unique, so list
+first) and `update-journey-category` (rename or move); a journey takes them in `category_ids`. A
+community without journeys answers 403 `forbidden_entitlement`.
 
 ## Counts and trends
 
@@ -281,14 +287,67 @@ starts **unpublished** and open. `access` is `open`, `private` (members ask to j
 
 **`create-group-follower` is the old name for adding a member:** it makes the person a full
 **member**, even in a group that asks for a join request (the request is skipped), sends no welcome
-email and answers with an empty body. Use `add-group-members` (one group) or
-`create-group-membership` (several). There is no separate way to follow a
+email and answers with an empty body. Use `add-group-members` (one group at a time). There is no separate way to follow a
 group.
 
 **Group leaders:** on some communities every group admin's `managed_topic_ids` is empty, so who
 leads which group cannot be read from `list-admins`.
 
 **Done outside the tools:** no per-locale writes on group descriptions.
+
+## Group admins — the same tools, scoped to their groups
+
+An admin of one or more groups (`get-me` answers `admin_type: "group"`) connects with the **Use
+the MCP** permission and sees every tool. Each call then follows their groups and their rights in
+each group:
+
+- **Lists** return only their groups' records and carry `scoped_by_permission: true` (top level, or
+  in `meta`). Every count is "in your groups", never the community's.
+- **A record of another group** is refused, or answers as not found on the group tools.
+- **A community-level resource** is refused (`forbidden_permission`, no `required_group_permission`).
+- **A refusal names the right it needs** in `required_permission`, and in
+  `required_group_permission` when a right in a group would open it. The community admin grants
+  group rights in the back office; report the refusal, suggest asking them, and do not retry or try
+  another tool for the same data (`hivebrite-getting-started`, "If you administer groups").
+
+What a group right opens, in the groups the admin manages:
+
+| Module | Group right that opens it | Tools |
+|---|---|---|
+| The groups themselves | being an admin of the group | `list-groups`, `get-group` (their groups only) |
+| Members, prospects, followers | add members | `list-group-members`, `add-group-members`, `list-group-prospects`, `add-group-prospects`, `create-group-follower` |
+| Events | events (sharing with other groups is a right of its own) | `list-events`, `get-event`, `create-event`, `update-event`, `publish-event`, `duplicate-network-event`, the ticket, booking, registration and attendee tools |
+| News | news | `list-news`, `get-news-post`, `create-news-post`, `update-news-post`, `bulk-create-news-posts` |
+| Media center | Media center | `list-media-files`, `list-media-folders`, `create-media-file`, `bulk-create-media-files`, `update-media-file` |
+| Forums | forum | `list-forum-discussions`, `get-forum-discussion`, `create-forum-discussion`, `update-forum-discussion` |
+| Projects | projects | `list-projects`, `get-project`, `create-project`, `update-project`, the project team member tools, `create-project-export` |
+| Opportunities | opportunities (jobs) | `list-opportunities`, `get-opportunity`, `create-opportunity`, `renew-opportunity` |
+| Email campaigns | campaigns | `list-emailing-campaigns`, `create-emailing-campaign`, `update-emailing-campaign`, `send-emailing-campaign` |
+| Recurring emails | recurring emails | set up in the back office |
+| Mentoring | mentoring | `list-mentoring-programs`, `list-mentoring-program-mentors`, `list-mentoring-program-mentees`, `list-mentoring-program-relationships`, `create-mentoring-program-relationship` |
+| Memberships | memberships | `list-membership-types`, `get-membership-type`, `list-memberships` |
+| Payments | payments | `list-receipts`, `get-receipt`, `list-payment-accounts`, `get-payment-account` |
+
+Each module also has to be switched on for the community. A right the admin lacks in one group can
+be held in another: a refusal is about that group.
+
+What stays with the community's admins, whatever the group rights:
+
+| Area | Tools |
+|---|---|
+| Community settings, clusters | `get-network-settings`, `list-sub-networks` |
+| Roles, the admin roster | `list-roles`, `list-admins`, `get-admin`, `create-admin` |
+| The audit log | `list-audit-logs` |
+| The member directory and member search, sign-up approvals | `list-users`, `search-users`, `find-user`, `list-approvals` |
+| Engagement rankings | `list-engagement-rankings` |
+| Donations | `list-donation-campaigns`, `list-donation-orders` and the other donation tools |
+| Journeys | `list-journeys`, `list-journey-progresses` |
+| User lists (the recipients of an email campaign) | `list-user-lists`, `create-user-list`, `add-user-list-users` |
+| Bulk changes to members | `bulk-create-users`, `bulk-update-users` |
+| The community's own events and news (not in a group) | the event and news tools, on a record with no group |
+
+A group admin's email campaign is sent to user lists, which belong to the community's admins: a
+community admin prepares the list, or sends the campaign.
 
 ## Memberships, donations, mentoring — good read, good core write
 
@@ -372,7 +431,11 @@ multiple of limit and at most 9,900); `list-opportunities` for a full walk or ch
 (`create-opportunity-export`, `get-opportunity-export`, `list-opportunity-exports`,
 `cancel-opportunity-export`). Every opportunity tool needs the right to manage opportunities, even
 to read, and the Opportunities module (`forbidden_entitlement` otherwise). Drafts are never
-returned. Projects (`ventures` in the tools), and the organization directory (`list-organizations`,
+returned. Projects (`list-projects`, `get-project`, `create-project`, `update-project`, the team with
+`list-project-team-members`, `create-project-team-member`, `update-project-team-member`, Excel
+exports with `create-project-export`, and the form with `get-project-settings`,
+`list-project-custom-attributes` and `create-project-custom-attribute`; changing the settings or
+an existing custom attribute stays in the back office), and the organization directory (`list-organizations`,
 by far the richest filter surface in the toolset, including SIREN/SIRET/NAF for European
 reconciliation).
 
@@ -394,8 +457,9 @@ each create. See `careers-and-opportunities`.
 `suppress_notifications: true`; `organization_id` names the company and wins over `company_name`;
 send an `Idempotency-Key` · editing, closing (rejecting) and approving a listing are done in the
 back office; `renew-opportunity` renews an expired one (not a feed-imported one) and brings it back
-to the top of the board · project team members (`create-venture-team-member`) are confirmed with
-`status: accepted`; `approved` is refused, and the default is `pending`.
+to the top of the board · `create-project-team-member` adds a member to a project's team at once,
+`accepted` and without email, unless `send_invitation: true` invites them (`pending`, emailed);
+`update-project-team-member` changes the role only, never the status.
 
 ## Finance — read, plus outside Hivebrite logging
 
@@ -404,7 +468,8 @@ to the top of the board · project team members (`create-venture-team-member`) a
 `create-membership-manual-transaction` logs cash/cheque on a membership (membership `id`, `amount` as
 a decimal string, `currency` the membership's own ISO code, `payment_method_type`; an
 `Idempotency-Key`), and `list-membership-manual-transactions` reads them back.
-`list-payment-accounts` shows the gateway routing. Receipts carry no currency.
+`list-payment-accounts` shows the gateway routing (`gateway`, such as `stripe`; `group_id` for the
+accounts a group can use; `limit` and `offset`). Receipts carry no currency.
 
 `update-receipt` sets `payment_status`, so an offline payment can be marked as paid. It cannot set
 `external_id` back to empty once filled (text only).
@@ -497,7 +562,7 @@ in the community. Engagement exists only here (`react-to-content`, `remove-react
 `follow-forum-discussion`, `reply-to-admin-event`, `join-admin-event-waitlist`, `join-group`,
 `request-to-join-group`, `create-user-event`). The Admin MCP's nearest tools act for **someone
 else**: `create-event-rsvp` and `bulk-create-event-rsvps` register a member,
-`create-group-membership` places a member, `create-poll-on-behalf` creates a poll for a member.
+`add-group-members` places members in a group, `create-poll-on-behalf` creates a poll for a member.
 Use them only when the admin explicitly asks to act for other members. When the User MCP is not
 connected, invite the admin to add the Hivebrite User connector for the same community and sign in
 with their own member login, then ask again; draft the content meanwhile, and never fall back to
@@ -535,7 +600,6 @@ The tool descriptions are mostly excellent, but these are wrong or incomplete.
 
 | Tool | The description says | Reality |
 |---|---|---|
-| `list-group-memberships` | Returns `{group_ids[], user_ids[]}` | Returns per-row objects with **singular** `group_id` / `user_id`, plus `joined_at`, `notifications`, `status`. For one group, `list-group-members` is simpler |
 | `send-emailing-campaign` | Says user lists are created in the back office only | `create-user-list` creates them, and `add-user-list-users` fills a static one |
 | `list-users` `advanced_search_query` | "URL-encoded JSON string"; custom fields as `customizable_attributes.<name>` | Send it as **plain JSON** (the connector encodes it); an encoded query is refused. Custom fields need three parts, `customizable_attributes.<type>.<name>`: the two-part form is dropped and returns everyone |
 | `list-users` `full_profile` | Caps `per_page` at 30 | `per_page` is capped at 25 on every tool, with or without `full_profile`; a larger page is refused |
@@ -572,3 +636,4 @@ now take ISO dates and lists of ids.
 | To delete anything | Done in the back office, by design (except removing a trusted domain); offer cancel / unpublish / archive, and confirm every write first |
 | Which modules are on | No tool reports it; infer cautiously from tool refusals |
 | Translation coverage | News and events: `include_all_locales: true`, item by item. Other content: explain that a missing language shows the default one |
+| A community-wide number, from a group admin | The figure for their groups, said as such; the community figure comes from a community admin ("Group admins" above) |

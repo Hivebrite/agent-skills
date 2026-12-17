@@ -76,6 +76,7 @@ In product terms: `ne_event` and `ne_ticket` are events and tickets, `ventures_v
 projects, `bizopp` and `bizopp_kind_config` are opportunities. For opportunities,
 `list-opportunity-custom-attributes` is the richer read: each field with the categories whose
 posting form shows it, and the id a listing's answer uses (see `careers-and-opportunities`).
+For projects, `list-project-custom-attributes` is the richer read (see "Project fields" below).
 
 Returns id, `name`, `display_name`, `type` (`CustomizableAttribute::Text` / `Number` / `Date` /
 `Boolean` / `Select` / `DoubleSelect`), `customizable_type`, `options`, `multi`, `visibility`
@@ -108,6 +109,31 @@ definition, from `list-customizable-attributes` (or `list-mentoring-profile-ques
 exception: `create-event-customizable-attribute` adds a registration **question** to one event (its
 `id`, a `label` and an `answer_type`), linked to tickets or add-ons by the question's own `ticket_ids`
 / `addon_ids`, and read back with `list-event-questions`.
+
+## Project fields
+
+The project form has its own tools; each needs the admin's right to manage projects, even to read.
+
+- **`list-project-custom-attributes`** lists the custom fields asked on every project, in display
+  order: `id`, `label`, `type`, `options`, `visibility`, `required`. A project's answers name each
+  field by its `custom_attribute_id`. Options have no ids: an option is its label.
+- **`create-project-custom-attribute`** needs `label` (unique among project fields, ignoring case)
+  and `type`, which cannot change later; a `text` field needs `max_length`, a `select` field
+  `options` (labels), a `double_select` field `options` with `children`. `visibility: admin_only`
+  makes it not required, and `required: true` makes it visible to everybody. It also needs the
+  right to manage member settings.
+- **Changing a project custom field** (its label, options, order, visibility or whether it is
+  required) has no tool: it is done in the Back Office. Give the admin the current definition from
+  the list and the change to make there.
+- **`get-project-settings`** tells whether the Projects tab shows in the member menu (`published`),
+  whether members can comment, whether project custom fields apply (`custom_attributes_enabled`,
+  part of the plan and read-only), the section titles, and which built-in fields the form and the
+  page show (`fields`). Project custom fields show on the form only while
+  `custom_attributes_enabled` is true.
+- **Changing the Projects settings** has no tool either: it is done in the Back Office. Read them
+  with `get-project-settings` and tell the admin what to switch there.
+
+Every one of these writes notifies no one. Confirm each with the admin first.
 
 ## Free-text fields: say it early
 
@@ -146,6 +172,8 @@ strings:
 | `list-field-of-studies` | Used on educations. One list **shared by every Hivebrite community**, returned whole in one answer (thousands of entries, too large for a session). Pass a field of study by name with `field_of_study_name` instead. `create-field-of-study` adds to that shared list, so the entry appears in every community: create one only when the admin confirms it is missing and the name is right |
 | `list-citizenships` | Or pass ISO alpha-2 via `citizenship_country_codes` |
 | `list-currencies` | **Not paginated**, envelope `{"currencies": [...]}`. Returns id, name, ISO code, symbol |
+| `list-project-currencies` | Every currency a project amount can be in (the same world list on every community): a code for a project's `fundraising_currency` or a funding round's currency. Not the community's payment currencies, which `list-currencies` gives |
+| `list-project-funding-round-types` | The kinds of funding round the project form offers, such as Seed or Series A: send the name as a funding round's `funding_type` so it reads like one entered in the back office |
 | `list-categories` | Network categories, used by events and campaigns |
 | `list-roles` | Member roles |
 | `list-current-locations` | Location reference data |

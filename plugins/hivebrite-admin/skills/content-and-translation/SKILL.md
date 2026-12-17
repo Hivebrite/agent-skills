@@ -7,6 +7,11 @@ metadata:
 
 # Content and translation
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`, a
+group admin with the group right for news, the Media center or forums manages that content in their
+own groups; the community's own news and custom pages are for the community's admins. Never retry a
+refused call or reach the same data through another tool.
+
 Two things shape how content is written from the assistant; tell the admin early. Answer in the
 names the admin sees: news, custom pages, live feed posts, Media center, groups (`topic` in the
 tools), community.

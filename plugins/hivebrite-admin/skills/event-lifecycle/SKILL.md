@@ -7,6 +7,11 @@ metadata:
 
 # Running an event end to end
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`, a
+group admin with the group right for events runs the events of their own groups; the community's own
+events (in no group) are for the community's admins. Never retry a refused call or reach the same
+data through another tool.
+
 An event is the single richest workflow in Hivebrite, and the order of operations matters — an
 event only goes live through the explicit **`publish-event`** step, and that step runs a check
 (a ticketed event needs its tickets, and a priced ticket needs a payment account). This skill walks
@@ -149,7 +154,8 @@ For a `tickets` event, add at least one ticket with `create-event-ticket`. The e
 - **Priced tickets need a payment account.** A priced ticket on an event with no
   `payment_account_id` keeps the event from being published (the refusal names `payment_account`).
   Set it with `update-event` (on a community with a single account it is filled in for you at
-  creation — check the answer). **Before pricing anything, call `list-payment-accounts`:** a
+  creation — check the answer). **Before pricing anything, call `list-payment-accounts`** (with
+  the group's `group_id` for a group's event, to see the accounts that group can use): a
   community with none cannot publish a priced event, and payment accounts are set up in the back
   office, so offer free tickets or that setup up front.
 - **Who can buy.** A new ticket has an empty `audience`, meaning it is on sale to everyone who is

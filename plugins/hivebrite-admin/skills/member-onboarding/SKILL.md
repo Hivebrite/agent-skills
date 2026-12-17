@@ -7,6 +7,11 @@ metadata:
 
 # Member onboarding
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`,
+sign-up approvals, account activation and the member directory are for the community's admins. A
+group admin can welcome newcomers into their own groups (`add-group-members`, with the group right
+to add members). Never retry a refused call or reach the same data through another tool.
+
 The funnel has three distinct leaks, and they need different fixes:
 
 1. **Waiting for approval** — a request nobody actioned
@@ -168,8 +173,7 @@ Then the intervention that actually works — **get them into a group**:
    one call per group, with the group's `id` and the members' `user_ids`. **The group's welcome email
    goes out by default** (`send_confirmation_email: true`); ask the admin, and send `false` to add
    them without an email. This stays on the Admin MCP because it places other members; a group the
-   admin joins themselves is the User MCP `join-group`. To place members in several groups in one
-   call, `create-group-membership` takes a list of groups, each with its member ids.
+   admin joins themselves is the User MCP `join-group`. Several groups take one call each.
 
 Members in at least one group stay markedly longer than isolated members. This is the single
 highest-leverage onboarding action available.
@@ -182,7 +186,7 @@ When the admin wants something repeatable:
 |---|---|---|
 | 0 | Approve the request | `approve-approval` |
 | 0 | Invitation | `notify_after_create: primary_email` (or another email field) on import, or `notify-user` to resend |
-| 2 | Place them in two groups | `create-group-membership` (with the group welcome email) |
+| 2 | Place them in two groups | `add-group-members`, one call per group (with the group welcome email) |
 | 5 | Point at one upcoming event | `list-events`, then a push (`create-push-notification` with their `user_ids`) for app users |
 | 7 | Resend the invitation if still unactivated | `notify-user` |
 

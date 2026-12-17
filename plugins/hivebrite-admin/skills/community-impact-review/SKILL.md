@@ -7,6 +7,11 @@ metadata:
 
 # Community impact review
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`, a
+group admin can set and check goals for their own groups, from what their group rights open; every
+number is "in your groups". Community-wide goals (members, renewals, donations) come from a
+community admin. Never retry a refused call or reach the same data through another tool.
+
 The other skills each move one number. This skill sets the few numbers that matter for the
 quarter, measures them again later, and turns them into the summary an admin puts in front of their
 board, their leadership or a customer review. It reads only: it creates, changes and sends nothing.

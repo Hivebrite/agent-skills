@@ -59,7 +59,7 @@ Engagement exists **only** on the User MCP, acting as the person signed in: `rea
 `create-bookmark`, `follow-forum-discussion`, `reply-to-admin-event`, `join-admin-event-waitlist`,
 `join-group`, `request-to-join-group`, `create-user-event`. Their nearest Admin MCP relatives act
 on **someone else's** behalf and are not substitutes: `create-event-rsvp` and
-`bulk-create-event-rsvps` register a member, `create-group-membership` places a member,
+`bulk-create-event-rsvps` register a member, `add-group-members` places members in a group,
 `create-poll-on-behalf` creates a poll for a member.
 
 | The admin, as themselves | User MCP tool | Admin MCP tool, for someone else only |
@@ -70,7 +70,7 @@ on **someone else's** behalf and are not substitutes: `create-event-rsvp` and
 | Run or vote in a poll | `create-poll`, `vote-poll` | `create-poll-on-behalf` |
 | Post or comment on a story | `create-story`, `comment-on-story` | — |
 | RSVP to an event | `reply-to-admin-event`, `join-admin-event-waitlist` | `create-event-rsvp`, `bulk-create-event-rsvps` |
-| Join a group | `join-group`, `request-to-join-group` | `create-group-membership` |
+| Join or leave a group | `join-group`, `request-to-join-group`, `leave-group` | `add-group-members` |
 | Follow a discussion, bookmark | `follow-forum-discussion`, `create-bookmark` | — |
 
 Moderation stays on the Admin MCP: editing a **member's** comment, post or discussion

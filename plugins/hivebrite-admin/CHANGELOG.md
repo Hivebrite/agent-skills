@@ -1,5 +1,40 @@
 # Changelog
 
+### 1.3.0
+
+- **Projects** (`careers-and-opportunities`): projects are listed with filters (network or group
+  projects, groups, owners, industries, business stage, recent changes, words in the text), created
+  for a member with or without a notification, and updated field by field. Team members are added
+  at once without an email, or invited; their role can be changed. Projects can be exported to
+  Excel.
+- **Project form** (`custom-fields-and-data-model`): the project custom fields can be listed,
+  created and changed, and the Projects settings (the tab in the member menu, comments, section
+  titles, built-in fields) read and changed. The currencies and funding round types a project can
+  use are listed.
+- **Groups** (`group-management`, `member-onboarding`, `member-recognition`): the members of every
+  group are read in one list, filtered by group, status and recent changes. Members are placed in
+  a group one group at a time.
+- **Payment accounts** (`finance-and-reconciliation`, `event-lifecycle`): each account shows its
+  payment provider and the groups that can use it, and a group's accounts can be listed.
+- **Journeys** (capability map): journeys can be created, changed, published and unpublished, and
+  journey categories listed, created, renamed and reordered.
+- `hivebrite-getting-started` gives the current tool counts: 401 on the Admin MCP, 144 on the User MCP.
+
+### 1.2.0
+
+- **Group admins** (`hivebrite-getting-started`): admins of one or more groups can use the Admin
+  connector once a community admin gives them the **Use the MCP** permission. At the start of a
+  session the assistant checks whether you manage groups or the whole community, and works within
+  your groups: lists show your groups only and every count says "in your groups". When a task
+  belongs to the community's admins, or needs a group right you don't hold, the assistant says which
+  one and suggests asking a community admin.
+- The capability map lists, module by module, the group right that opens each module and what stays
+  with the community's admins.
+- The skills whose plays are community-wide (briefing, health audit, impact review, segmentation,
+  member data, onboarding, recognition, comms, donations, finance, governance, events, content) say
+  at the start what a group admin can do with them.
+- Who can sign in: admins who hold the **Use the MCP** permission, community and group admins alike.
+
 ### 1.1.0
 
 - **Opportunities** (`careers-and-opportunities`): the board is read with server-side filters

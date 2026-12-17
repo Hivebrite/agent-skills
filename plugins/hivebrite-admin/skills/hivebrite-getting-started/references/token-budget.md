@@ -1,7 +1,7 @@
 # Token budget and response sizing
 
-Hivebrite list tools return **complete records**; only a few (`list-ventures` (projects),
-`get-customizable-page`, `list-emailing-campaigns` for email campaigns) take `excluded_fields` to drop heavy fields;
+Hivebrite list tools return **complete records**; only a few
+(`get-customizable-page`, `list-emailing-campaigns` for email campaigns) take `excluded_fields` to drop heavy fields;
 `list-groups` returns the whole group with no way to drop a field, so keep its `limit` low. A
 single careless call can return a large payload, and there are two separate costs:
 

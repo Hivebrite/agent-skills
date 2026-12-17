@@ -1,6 +1,6 @@
 ---
 name: my-profile-and-settings
-description: Help a Hivebrite community member keep their profile and settings up to date — headline, about, skills, photo, resume, jobs, education, notifications and privacy. Use when a member wants to update their profile, add a job or a degree, change their headline or photo, stop or change emails and notifications, hide from the directory, or choose who sees their phone or email.
+description: Help a Hivebrite community member keep their profile and settings up to date (headline, photo, resume, jobs, education, notifications, privacy) and see their memberships and receipts. Use when a member wants to update their profile, add a job or degree, change emails or notifications, hide from the directory or choose who sees their details, check when their membership ends, or find a receipt.
 ---
 
 # Your profile and settings
@@ -85,3 +85,23 @@ create, so a retry does not add the same job twice.
 
 Show the before and after of each setting, in plain words ("your mobile number: every member → only
 admins"), and write after a yes.
+
+## Memberships and receipts
+
+Reading only: buying, renewing or cancelling a membership is done in the community.
+
+- `list-my-memberships` gives the member's memberships as their "My memberships" page does: running
+  ones by default (a cancelled one stays until its end date), ended ones with `status: past`. Each
+  carries its membership type, dates and payments; `get-my-membership` reads one by id. Use it to
+  answer "when does my membership end?" with the date the record gives.
+- `list-membership-types` lists the membership types the member can see (community-wide, or one
+  group's with `group_id`; `search` for words in the name or description), each saying whether and
+  how they can get it; `get-membership-type` adds its payment options. Give the facts, and point to
+  the community's Memberships page to join.
+- `list-my-receipts` lists their receipts, newest first, for event tickets, memberships and
+  donations (`item_type`: `event`, `membership`, `donation`). `get-my-receipt-pdf` returns one
+  receipt's PDF file: use it only when the assistant can save the file for the member (code
+  execution); otherwise give the receipt's details from the list and point to "My receipts" in the
+  community to download it.
+
+Prices, dates and amounts come from these records only: never estimate a renewal price or date.

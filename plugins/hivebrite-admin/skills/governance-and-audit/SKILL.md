@@ -7,6 +7,11 @@ metadata:
 
 # Governance, audit and approvals
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`, the
+audit log, the admin roster, roles and sign-up approvals are for the community's admins; a group
+admin's calls here are refused, so suggest asking a community admin. Never retry a refused call or
+reach the same data through another tool.
+
 The governance tools are where an admin goes when something needs explaining or someone senior is
 asking a question. Precision matters more than helpfulness here: "the log does not show that" is a
 better answer than a confident guess about who deleted a member.

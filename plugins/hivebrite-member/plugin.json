@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hivebrite-member",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Skills for Hivebrite community members: a personal digest of your community, a guided way to take part, and your own profile and settings. Requires the Hivebrite User connector.",
   "author": {
     "name": "Hivebrite",

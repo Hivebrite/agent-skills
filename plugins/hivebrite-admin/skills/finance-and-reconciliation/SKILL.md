@@ -7,6 +7,12 @@ metadata:
 
 # Finance and reconciliation
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`, a
+group admin with the group right for payments reads their groups' receipts and payment accounts, and
+with the memberships right their groups' memberships; donations and community-wide revenue are for
+the community's admins. Every total is "in your groups". Never retry a refused call or reach the
+same data through another tool.
+
 Revenue arrives through three separate modules — events, memberships, donations — and admins are
 usually asked about it as one number. `list-receipts` is the only place all three meet.
 
@@ -153,8 +159,12 @@ give the admin the download link before it expires.
 
 ## Payment accounts
 
-`list-payment-accounts` — id, name, `account_type` (the gateway: `stripe`, `paypal`, …),
-`available_for_all_groups`, and embedded groups. **No currency field on the account.**
+`list-payment-accounts` — id, name, `gateway` (the payment provider in lower case, such as
+`stripe`) and whether it can charge again by itself; pages with `limit` and `offset`. With
+`group_id` it lists the accounts that group can use (the ones open to all groups plus the ones made
+available to it). `get-payment-account` adds `group_ids` (empty when the account is open to all
+groups). The ids are text. Credentials are never returned, and **no currency field is on the
+account.** A membership type cannot use a `touchnet` account.
 
 Worth knowing structurally: **a donation fund must share the payment account of its campaign**, and
 the Stripe account selected in donation settings is generally fixed once chosen. So "which account

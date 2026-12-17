@@ -7,6 +7,12 @@ metadata:
 
 # Community briefing
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`, the
+briefing covers their own groups (their events, news, forum discussions and members, as their group
+rights allow). New members across the community, sign-up approvals and engagement rankings are for
+the community's admins: leave them out and say why. Never retry a refused call or reach the same
+data through another tool.
+
 A briefing draws on many parts of the community at once, so the discipline is: **many small,
 bounded calls, never one broad list.** Answer in the names the admin sees (members, groups, email
 campaigns), not the tools' technical names.

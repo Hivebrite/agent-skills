@@ -12,7 +12,7 @@ even when one is also connected.
 
 ## What is actually available
 
-The User MCP exposes 122 tools for members, and what a member sees still depends on the network's
+The User MCP exposes 144 tools for members, and what a member sees still depends on the network's
 settings and their own permissions. The User MCP has no get-mcp-context tool (that one is admin-only).
 
 | Available | Tools |
@@ -54,8 +54,10 @@ to 5 (3 on `list-events`). `attending_users_limit: 0` on `list-events` trims lit
 is what keeps the answer small.
 
 **Done in the community app:** messages. Say so rather than approximating from news and stories.
-Donation campaigns (`list-donation-campaigns`) and the member's mentoring
-(`list-my-mentoring-relationships`) can be read when they matter to the digest.
+Donation campaigns (`list-donation-campaigns`), the member's mentoring
+(`list-my-mentoring-relationships`: a request waiting for their answer is worth a line) and their
+memberships (`list-my-memberships`: one ending within the month is worth a line, with its end date)
+can be read when they matter to the digest.
 
 ## Build the digest
 

@@ -7,6 +7,12 @@ metadata:
 
 # Finding and recognizing the people who carry the community
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`,
+engagement rankings, the member directory and the admin roster are for the community's admins. A
+group admin can recognize members of their own groups from their groups' members, forum discussions
+and events (`list-group-members`, `list-forum-discussions`, `list-events`), and says the list covers
+their groups only. Never retry a refused call or reach the same data through another tool.
+
 This skill spans **both connectors**, and that is the point. The Admin MCP tells you *who* matters;
 recognizing them is often something the admin wants to do **as a person**, not as the organization —
 and that belongs on the User MCP.
@@ -33,7 +39,7 @@ These are four genuinely different segments with different right actions. Ask if
 | **Top contributors** | `list-engagement-rankings`, current window | The obvious one. Recognition is a thank-you. |
 | **Risers** | Rankings over two windows, compare — who climbed | Higher value than the top of the list: momentum worth reinforcing while it is happening. |
 | **Commenters who never post** | `list-content-comments` on the recent posts and news, group by author, cross-check against `list-posts` authors | The highest-leverage segment. They already have opinions and have simply never been invited. A specific nudge converts them into creators. |
-| **Potential group leaders** | Frequent contributors holding no role your community uses for leaders (for example group admin) — cross `list-admins` and `list-group-memberships` | Groups depend on their leaders, and leaders step back over time. Finding the next facilitator while they are still engaged is what lets a community keep growing. |
+| **Potential group leaders** | Frequent contributors holding no role your community uses for leaders (for example group admin) — cross `list-admins` and `list-network-group-members` | Groups depend on their leaders, and leaders step back over time. Finding the next facilitator while they are still engaged is what lets a community keep growing. |
 
 **Comment counts take many calls.** `list-content-comments` reads the comments of **one** post, article
 or event at a time (`parent_type` and `parent_id` are required); there is no filter by author or by

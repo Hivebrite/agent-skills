@@ -7,6 +7,12 @@ metadata:
 
 # Community health audit
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`, a
+group admin can run the group lens on their own groups (the lists show only their groups). The
+member, churn and isolation lenses read the member directory, which is for the community's admins;
+say so rather than estimating them. Never retry a refused call or reach the same data through
+another tool.
+
 An audit is only useful if every row ends in a decision. A list of dormant groups is a report; a
 list of dormant groups each marked **archive / merge / revive** with a first action is an audit.
 Always produce the second.

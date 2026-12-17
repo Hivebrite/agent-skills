@@ -7,6 +7,11 @@ metadata:
 
 # Donations and fundraising
 
+**Group admins:** call `get-me` before the first read; when it answers `admin_type: "group"`,
+donations are managed by the community's admins; a group admin's donation calls are refused, so
+suggest asking a community admin. Never retry a refused call or reach the same data through another
+tool.
+
 ## The model, first
 
 Getting these two words the wrong way round makes every answer confusing:

@@ -1,5 +1,14 @@
 # Changelog
 
+### 1.3.0
+
+- New skill `hivebrite-jwt-to-embedded-app`: moves a custom page, group page or event tab that reads
+  `Hivebrite.data.jwt` (the deprecated custom JavaScript JWT) to an Embedded Connected App. It finds every
+  copy of the page code, maps each JWT claim to the ID token or `GET /user/v1/me`, rewrites the page snippet
+  and the app's server check, and lists what has to be done by hand in the Back Office.
+  It rolls out without breaking the live pages: sandbox first, a new page beside the old one for cutover
+  and fallback (copied with the Admin MCP where it can), and the Shared Key kept until the new flow works.
+
 ### 1.2.0
 
 - Moves code already on v3.1 to v4: the skill keeps the authentication as it is and changes only the

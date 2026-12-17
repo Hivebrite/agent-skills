@@ -8,6 +8,10 @@ changes that fail silently, and proves the result: a re-scan that finds nothing 
 sandbox, and a comparison of legacy and v3.1 response shapes. Full instructions:
 [`SKILL.md`](skills/hivebrite-api-migration/SKILL.md).
 
+The plugin also has a second skill,
+[`hivebrite-jwt-to-embedded-app`](skills/hivebrite-jwt-to-embedded-app/SKILL.md), for pages that read
+`Hivebrite.data.jwt` in custom JavaScript: it moves them to an Embedded Connected App.
+
 ## Install
 
 It works in any coding assistant that reads Agent Skills and can edit files and run commands:

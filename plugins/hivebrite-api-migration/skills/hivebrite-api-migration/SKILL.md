@@ -68,7 +68,10 @@ If the user gave no target, ask once; default to `v3.1`. When the scan reports e
 already deprecated on v3.1 (the scan prints their removal date; events, news and organizations are among
 them), say so while choosing: on `v3.1` those modules need a second migration before their removal date, so recommend `v4`
 for them. Groups (`/topics`) are deprecated on v3.1 too, removed on 16 December 2027: their v4
-replacement, `/admin/v4/groups`, also adds and removes members per group.
+replacement, `/admin/v4/groups`, also adds and removes members per group. Opportunities
+(`/business_opportunities`), memberships and membership types, mentoring, projects (`/ventures`), payment
+accounts and group rosters (`/topics/users`) are removed on the same date; on v4, mentees, mentors, profile
+questions and relationships sit under their mentoring program, and team members under their project.
 
 ## Pipeline
 
@@ -141,7 +144,8 @@ For every row whose `change` column is set, apply `reference/interface-changes.m
   looks an education up by external id can update or delete the wrong one (`interface-changes.md`).
 - **V4-ONLY / V4-REQUIRED**: move to the v4 endpoint shown.
 - With `--target v4`: every row with a successor, following `reference/v4-mode.md`, one module at a time. A
-  legacy call moves straight to v4: don't write its v3.1 version first.
+  legacy call moves straight to v4: don't write its v3.1 version first. A row noted "keep on v3.1 for now"
+  is not deprecated and has no v4 call of the same scope yet: leave it on v3.1 and report it.
 - **MOVE** (`/topics/{id}/followers`): followers are deprecated with no successor; members replace them,
   on v3.1 (`/topics/users`) or, with `--target v4`, on `/admin/v4/groups/{id}/members`.
 

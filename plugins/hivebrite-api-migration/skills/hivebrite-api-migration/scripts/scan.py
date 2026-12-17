@@ -55,6 +55,7 @@ RE_BASE_DEF = re.compile(
     r"/api/admin(?:/v([123])\b(/[A-Za-z0-9_/-]*[A-Za-z0-9_])?|/(?:\$\{[^}]*\}|\{[^}]*\}|#\{[^}]*\}|%s))?/?['\"`]")
 # A call already on v3.1 (the new stack has no /api prefix), and a base-URL constant ending in /admin/v3.1.
 RE_V31_URL = re.compile(r"(?<!/api)/admin/v3\.1(/[^\s'\"`?)\]>,;]+)")
+RE_NEW_URL = re.compile(r"(?<!/api)/admin/v(?:3\.1|4)/[^\s'\"`?)\]>,;]+")
 RE_V31_BASE_DEF = re.compile(r"([A-Za-z_][\w.]*)['\"]?\s*(?:=|:|=>|:=)\s*[fFrRbB]?['\"`][^'\"`\n]*(?<!/api)/admin/v3\.1/?['\"`]")
 # v1-v3 are switched off on this date; a v3.1 endpoint removed on or before it must move to v4 now.
 LEGACY_SHUTDOWN = "2027-02-15"
@@ -84,9 +85,47 @@ FOLLOWERS_V31 = ("Deprecated on v3.1, no successor: add with POST /admin/v3.1/to
                  "the membership instead of marking it left (interface-changes.md)")
 FOLLOWERS_V4 = ("Deprecated on v3.1, no successor: add with POST /admin/v4/groups/{id}/members (send_confirmation_email: "
                 "false to skip the welcome email), remove with DELETE /admin/v4/groups/{id}/members (reference/v4-mode.md)")
-# Group rosters have no successor in the contract, but v4 has them per group: move them with the group calls.
+# Group rosters in a contract that gives them no successor yet (one older than 16 December 2026): v4 has them per
+# group, so move them with the group calls. A newer contract names their successors, and they are V4-MOVE rows.
 ROSTER_V4 = ("optional: no successor in the contract, but v4 adds and removes members per group with "
              "/admin/v4/groups/{id}/members (and /members/bulk): move it with the group calls (reference/v4-mode.md)")
+# v4 moves that change more than the path: what the scan adds to the row, by method and v3.1 template ("*" = any method;
+# a template ending in "$" matches that path only, not the paths under it).
+REL_ACTIONS = "/admin/v4/mentoring-programs/{id}/relationships/{relationship_id}/(accept|decline|end|reopen)"
+V4_MOVE_NOTES = [
+    ("PUT", "/mentoring/relationships/{}",
+     "the status change is one call per new status: accept, decline (was rejected), end (was terminated) or reopen "
+     "(was terminated back to accepted); pick the one for the status the code sets"),
+    ("PUT", "/mentoring/mentee_profiles/{}", "PATCH writes the answers only: a status change is a separate action (reference/v4-mode.md)"),
+    ("PUT", "/mentoring/mentor_profiles/{}", "PATCH writes the answers only: a status change is a separate action (reference/v4-mode.md)"),
+    ("*", "/mentoring/mentee_profiles", "the program id moves from program_id into the path"),
+    ("*", "/mentoring/mentor_profiles", "the program id moves from program_id into the path"),
+    ("*", "/mentoring/relationships", "the program id moves from program_id into the path"),
+    ("*", "/mentoring/customizable_attributes", "the program id moves from program_id into the path; questions are profile-questions"),
+    ("GET", "/memberships/types/{}/payment_options", "payment options are the payment_options field of the membership type"),
+    ("POST", "/memberships/types/{}/payment_options", "payment options are written in the same PATCH of the membership type"),
+    ("PUT", "/memberships/types/{}/payment_options", "payment options are written in the same PATCH of the membership type"),
+    ("POST", "/topics/{}/memberships/types", "the group is group_id in the body"),
+    ("DELETE", "/memberships/subscriptions/destroy", "the membership id moves from memberships_subscription_id into the path"),
+    ("PUT", "/business_opportunities/{}", "PATCH, flat body; it doesn't write status (reference/v4-mode.md)"),
+    ("GET", "/business_opportunities/{}", "read by Hivebrite id: a lookup by external id has no v4 equivalent"),
+    ("GET", "/payment_accounts", "account_type is gateway, in lower case; group_ids replaces the embedded groups"),
+    ("POST", "/ventures$", "flat body; the owner is on_behalf_of_user_id; images by blob_id; add the team with the team member calls"),
+    ("POST", "/topics/{}/ventures", "the group is group_id in the body; the owner is on_behalf_of_user_id"),
+    ("PUT", "/ventures/{}", "PATCH, flat body; images by blob_id; the team is written with the team member calls"),
+    ("POST", "/ventures/{}/team_members", "flat body; status is not sent: send_invitation false adds the member accepted, true invites"),
+    ("*", "/ventures/team_members/{}", "the project id moves into the path: keep each member's venture_id"),
+    ("PUT", "/ventures/team_members/{}", "PATCH writes role only: a status can't be set, remove and add the member again"),
+    ("GET", "/topics/users", "network-wide list: page_size and after, status[] takes member, prospect, left and defaults to "
+                             "member only (v3.1 defaulted to all)"),
+    ("POST", "/topics/users", "one group per call: loop over the groups; prospects go to /admin/v4/groups/{id}/prospects"),
+    ("DELETE", "/topics/users", "one group per call: loop over the groups; removing marks the member left"),
+]
+# Calls that stay on v3.1 for now: not deprecated, and no v4 equivalent of the same scope yet.
+KEEP_V31 = {
+    ("GET", "/ventures/team_members"): ("keep on v3.1 for now, not deprecated: v4 lists one project's team at a time "
+                                        "(GET /admin/v4/projects/{id}/team-members), not every project's at once"),
+}
 V4_ONLY = {
     "push_notifications": "/admin/v4/push-notifications",
     "external_link_protection": "/admin/v4/network/external-link-protection/allowed-domains",
@@ -270,8 +309,13 @@ def scan(root, base_vars=()):
                 # a base-URL constant named on this line decides the version of the path built from it
                 line_bases = [b for b in base_vars if re.search(r"\b" + re.escape(b) + r"\b", line)]
                 line_versions = {base_defs[b] for b in line_bases if b in base_defs}
+                # spans of new-stack URLs on this line: a resource after one of their segments
+                # (/admin/v3.1/topics/${id}/memberships/types) is part of that URL, not a legacy path
+                new_spans = [mm.span() for mm in RE_NEW_URL.finditer(line)]
                 if not found_url and versions_in_file:
                     for mm in RE_RESOURCE_LIT.finditer(line):
+                        if any(a <= mm.start() < b for a, b in new_spans):
+                            continue
                         # a bare "users" literal is a path only next to a base constant; otherwise it is a JSON key
                         if "/" not in mm.group(0)[:mm.start(1) - mm.start(0)] and not line_bases:
                             continue
@@ -340,6 +384,14 @@ def main():
         else:
             return
         h["target"] = succ.split(" ", 1)[-1]
+        t = norm(h["path"])
+        if (h["method"], t) == ("PUT", "/mentoring/relationships/{}"):
+            h["target"] = REL_ACTIONS
+        for m, tpl, extra in V4_MOVE_NOTES:
+            exact = tpl.endswith("$")
+            tpl = tpl.rstrip("$")
+            if m in (h["method"], "*") and (t == tpl or (not exact and t.startswith(tpl + "/"))):
+                h["note"] += "; " + extra
 
     def plan_groups(h):
         """Group followers and rosters, which the contract gives no successor: say where they go."""
@@ -350,6 +402,8 @@ def main():
             h["target"] = "/admin/v4/groups/{id}/members" if v4 else "/admin/v3.1/topics/users"
         elif t == "/topics/users" and a.target == "v4" and not h.get("change"):
             h["note"] = (h["note"] + "; " if h.get("note") else "") + ROSTER_V4
+        elif (h["method"], t) in KEEP_V31 and a.target == "v4" and not h.get("change"):
+            h["note"] = (h["note"] + "; " if h.get("note") else "") + KEEP_V31[(h["method"], t)]
 
     for h in cur:
         h["target"], h["change"], h["note"] = "/admin/v3.1" + h["path"], "", ""
@@ -395,6 +449,7 @@ def main():
         print("|---|---|---|---|---|---|---|")
         for h in sorted(cur, key=lambda x: (x["file"], x["line"])):
             prob = " (probable)" if "probable" in h["kind"] else ""
+            h = {k: (v.replace("|", "\\|") if isinstance(v, str) else v) for k, v in h.items()}
             print(f"| {h['file']}:{h['line']} | {h['method']} | `{h['path']}`{prob} | `{h['target']}` | "
                   f"{h.get('change','')} {h.get('note','')} | {h.get('successor') or '-'} | {h.get('sunset') or '-'} |")
     if a.target == "v4" and not by_tpl:

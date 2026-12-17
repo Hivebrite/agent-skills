@@ -1,5 +1,28 @@
 # Changelog
 
+### 1.4.0
+
+- Projects, project team members, payment accounts and group rosters: with `--target v4`, their v3.1 calls move to
+  `/admin/v4/projects`, `/admin/v4/projects/{id}/team-members`, `/admin/v4/payment-accounts`,
+  `/admin/v4/group-members` and `/admin/v4/groups/{id}/members`. The scan says what changes beyond the path: a
+  group's project is created with `group_id`, the project id moves into every team member path, a team member is
+  added or invited with `send_invitation` instead of `status`, and group members are added and removed one group
+  per call.
+- The network-wide list of project team members (`GET /admin/v3.1/ventures/team_members`) stays on v3.1 for now:
+  it is not deprecated, and the scan says so.
+- `reference/v4-mode.md` lists the renamed fields for these modules (website and social links, `founded_on`,
+  locations' `latitude` and `longitude`, payment accounts' `gateway`), and the new defaults of the group member list.
+- Opportunities, memberships and mentoring: with `--target v4`, their v3.1 calls move to
+  `/admin/v4/opportunities`, `/admin/v4/memberships`, `/admin/v4/membership-types` and
+  `/admin/v4/mentoring-programs`. The scan says what changes beyond the path: the mentoring program id moves
+  into the path, payment options become a field of the membership type, a group's membership type is created
+  with `group_id`, a membership is deleted by its id in the path, and a relationship status change becomes
+  one call per new status (accept, decline, end, reopen).
+- `reference/v4-mode.md` lists the renamed fields, the new paging and the status actions for these modules,
+  and what stays on v3.1 for now.
+- The scan no longer reports a resource name inside a v3.1 URL (`/admin/v3.1/topics/{id}/memberships/types`)
+  as a second, legacy call.
+
 ### 1.3.0
 
 - New skill `hivebrite-jwt-to-embedded-app`: moves a custom page, group page or event tab that reads

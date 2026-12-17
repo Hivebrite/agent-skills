@@ -28,5 +28,25 @@
     "category": "Engage and grow",
     "prompt": "Which membership subscribers are within 30 days of renewal but haven't logged in during the last 60 days? Draft a re-engagement email and add them as recipients.",
     "why": "Reaching lapsing members 30 days before renewal, and reminding them of the community's value, works better than waiting until renewal day when it is often too late."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Whose automatic membership renewal payment is failing right now? List them with their plan, price and expiry date, and draft a short note asking them to update their card.",
+    "why": "A failed card payment is churn nobody chose. These members already decided to stay, so a practical nudge to update their payment details keeps them at almost no cost."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Check the renewal reminder emails of our paid plans: which are switched off, and how many days before expiry does each go out?",
+    "why": "The automatic reminders do most of the renewal work. A plan whose reminder is off, or goes out too late, explains part of every lapsing list, and fixing it once helps every future renewal."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Extend [MEMBER NAME]'s membership to [DATE] as a goodwill gesture, without emailing them.",
+    "why": "Moving an end date is a one-line change once you can see the current date and keep a note of it, which makes it easy to handle a complaint or a late payment fairly."
+  },
+  {
+    "category": "Engage and grow",
+    "prompt": "Retire the [PLAN NAME] plan: take it off sale but let current members keep it until it ends.",
+    "why": "Unpublishing a plan stops new purchases while every membership already held runs to its end as before, so the catalogue gets simpler without disrupting anyone."
   }
 ]

@@ -18,5 +18,20 @@
     "category": "Events and programs",
     "prompt": "Give me a health snapshot of [PROGRAM NAME]: total active pairs, average session count per pair, % of mentees with at least 1 session, and pairs with no activity in 21 days.",
     "why": "One view of whether the program is actually working, not just how many people signed up."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Match these mentor and mentee pairs in [PROGRAM NAME] from my list: [PAIRS]. Tell me which ones could not be matched and why.",
+    "why": "A whole matching round in one go, with every refused pair explained, instead of matching people one by one."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Which mentor applications in [PROGRAM NAME] are still waiting for a decision, and since when? Let me accept or decline each one.",
+    "why": "Applicants who wait too long lose interest; clearing the queue keeps your mentor pool growing."
+  },
+  {
+    "category": "Events and programs",
+    "prompt": "Copy [PROGRAM NAME] for next year as [NEW NAME], and show me which of its automatic emails are switched on and what the match email says.",
+    "why": "Runs the same program again with its questions and emails already in place, and lets you check what members will receive before launch."
   }
 ]

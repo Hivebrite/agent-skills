@@ -13,7 +13,8 @@ usually asked about it as one number. `list-receipts` is the only place all thre
 **Stated up front: money moves through the payment gateway and the back office.** Charges, refunds
 and payment retries are done there. From the assistant you read payment records and log payments
 received outside Hivebrite. Say so before an admin asks you to refund someone. Answer in the names the
-admin sees: memberships (plans and subscriptions), events, donations, members, community.
+admin sees: memberships (membership types, or plans, and members' memberships), events, donations,
+members, community.
 
 **Before a period review or a year-end report**, ask "What did the community bring in for the
 organization this year?" The outcome number is **revenue generated through the community against
@@ -24,7 +25,7 @@ fixing a receipt skips this.
 
 ## `list-receipts` — the single cross-module view
 
-Payment records tied to donation orders, membership subscriptions and event bookings.
+Payment records tied to donation orders, memberships and event bookings.
 
 - **`filter[product_type]`** — `event` | `membership` | `donation`. This is what makes it the
   reconciliation tool: same shape across all three revenue streams.
@@ -43,12 +44,15 @@ product_id). Things to know:
 - **Free tickets produce receipts at 0.0**, marked `paid`. Leave zero-value receipts out of revenue
   counts, or the number of "paid" receipts is inflated.
 - **Not every payment has a receipt.** Receipts come from online checkout and from donations entered in the back office. Donations and memberships recorded from the assistant (with
-  `create-donation-order`, `create-membership-subscription` or `create-manual-transaction`) have no
+  `create-donation-order`, `create-membership` or `create-membership-manual-transaction`) have no
   receipt, and donation orders can carry `receipt_id: null`: a community can have dozens of donation
   orders and `filter[product_type]: donation` still return 0 receipts. When a stream shows no or few
   receipts, count it from the module itself (`list-donation-orders`, `list-event-bookings`,
-  `list-membership-subscriptions`) and say which source each figure comes from, rather than
-  reporting the receipt total as the stream's revenue.
+  `list-memberships`, whose rows carry `price`, `currency` and `total_paid`) and say which source
+  each figure comes from, rather than reporting the receipt total as the stream's revenue.
+- **Donations given at membership checkout** are kept with their campaign:
+  `list-membership-donation-campaigns` gives each one's `total_raised` and `donations_count`, per
+  currency. Report them apart from the community's other donation campaigns.
 
 **Both tax figures are exposed.** Use `total_excl_tax` for revenue reporting and `total_incl_tax` for
 what the payer was actually charged — and **say which one you used.** Mixing them across a period
@@ -100,38 +104,52 @@ already have retried.
 
 ## Play 3 — Logging outside Hivebrite payments
 
-`create-manual-transaction` records a cash, cheque or bank-transfer payment **against an existing
-membership subscription**.
+`create-membership-manual-transaction` records a cash, cheque or bank-transfer payment **on an
+existing membership**, as the back office "Add a manual transaction" does.
 
-Body under `manual_transaction`. Required: **`subscription_id`**, **`price`**,
-**`payment_method_type`**, **`currency_id`**. Optional: `notes`, `date` (defaults to now).
+Send the membership `id` (from `list-memberships`), **`amount`** (a decimal string such as `"25.00"`,
+with no more decimals than the currency has), **`currency`** (the ISO code, which must be the
+membership's own `currency` as `list-memberships` or `get-membership` returns it, otherwise it is
+refused with `currency_mismatch`) and **`payment_method_type`**. Optional: `paid_at` (defaults to
+now) and `notes`. Send an `Idempotency-Key`, so a retry does not record the payment twice.
 
-- **`currency_id` is an id, not a code.** Resolve it with `list-currencies` — EUR might be id 1 and USD
-  id 2, but do not hard-code that; ids are per community.
-- **The typical sequence is `renew-membership-subscription` then `create-manual-transaction`** to log
-  how the renewal was actually paid. Doing only the second leaves a payment against an unrenewed
-  period. Renewing moves `expires_at` on by one period of the membership type.
-- **A subscription with no `expires_at` cannot be renewed.** An admin-created subscription sent without `expires_at` is lifelong, and renewing it
-  answers "This is a lifelong membership, subscription cannot be renewed." When creating one with
-  `create-membership-subscription`, send `expires_at`.
-- **`payment_method_type` takes the subscription's values** (`cash`, `card`, `check`,
-  `direct_debit`, `bank_transfer`, `external_institution`, `sepa_debit`, `ideal`, `bancontact`),
-  though the tool does not list them. Any other word is refused with a server error ("'cheque' is
-  not a valid payment_method_type"): it is a typo, not an outage.
-- A manual transaction does not create a receipt. It comes back with `status: "succeeded"` and the
-  amount in cents. Keep that answer: there is no tool to read a manual transaction back, so it is
-  the backup for any later correction.
+- **The typical sequence is `renew-membership` then `create-membership-manual-transaction`** to log
+  how the renewal was paid. Doing only the second leaves a payment against an unrenewed period.
+  Renewing moves `expires_at` on by one period, counted from the current `expires_at`; send
+  `suppress_notifications` true if the member should not get the confirmation email.
+- **A lifelong membership (no `expires_at`) cannot be renewed**, nor can one bought with automatic
+  renewal: change that one's end date with `update-membership`. A membership added with
+  `create-membership` without `expires_at` gets one period of its payment option, so it can be
+  renewed.
+- **`payment_method_type`** takes `cash`, `card`, `check`, `direct_debit`, `bank_transfer`,
+  `external_institution`, `sepa_debit`, `ideal` or `bancontact`. "Cheque" is `check`.
+- A manual transaction does not create a receipt, charges nothing and emails no one. The
+  membership's `total_paid` includes it from then on. Read a membership's manual payments with
+  `list-membership-manual-transactions` (the membership `id`; each with `amount`, `currency`,
+  `paid_at`, `payment_method_type` and `notes`): that list is the backup before any correction.
 - **Correcting one: always resend the amount.** `update-manual-transaction` (the transaction `id`,
-  and `manual_transaction_id` with the same value in the body) sets the amount to 0 when `price` is
-  left out, even for a change to `notes` only. Send `price` with its current value on every update,
-  and `currency_id` and `payment_method_type` with theirs, then check the amount in the answer.
-- Use `notes` for the cheque number or transfer reference. It is the only audit trail that payment
-  ever existed outside Hivebrite.
+  and `manual_transaction_id` with the same value in the body, under `manual_transaction`) sets the
+  amount to 0 when `price` is left out, even for a change to `notes` only. Send `price` with its
+  current value on every update, and `currency_id` (the currency's id from `list-currencies`, not
+  its code) and `payment_method_type` with theirs, then check the amount in the answer and in
+  `list-membership-manual-transactions`.
+- Use `notes` for the cheque number or transfer reference. It is the audit trail of a payment made
+  outside Hivebrite.
+- **Which memberships changed since the last reconciliation:** recording or correcting a manual
+  payment moves the membership's `updated_at`, so `list-memberships` with `updated_after` set to
+  the last run finds the ones to read again.
 
-Before writing: confirm the member, the subscription, the amount, the currency and the method back to
-the admin, and for a renewal the current and new `expires_at`. Both writes are final from the
-assistant: a manual transaction stays as recorded, and removing one is done in the back office
-(`hivebrite-getting-started` Step 3 rule 1).
+Before writing: confirm the member, the membership, the amount, the currency and the method back to
+the admin, and for a renewal the current and new `expires_at` and whether the member is emailed.
+Before a correction, save the transaction's current values to a local backup file. Both writes are
+final from the assistant: a manual transaction stays as recorded, and removing one is done in the
+back office (`hivebrite-getting-started` Step 3 rule 1).
+
+**A full spreadsheet for the accountant:** `create-membership-export` with `kind` `orders` (one row
+per item of the membership receipts: memberships, add-ons and donations) or `memberships` (one row
+per membership). Confirm before starting it: an email goes out when the file is ready unless
+`suppress_notifications` is true. Check it with `get-membership-export` until it is completed, then
+give the admin the download link before it expires.
 
 ## Payment accounts
 
@@ -166,7 +184,7 @@ Keep `update-receipt` for the `external_id` and for receipts with no booking beh
 receipt's product id is not the event id, so find the booking from the event
 (`list-event-bookings-by-event`, whose rows carry `receipt_id`).
 
-Useful checks: receipts with no linked order or subscription (orphans), receipts where the payer name
+Useful checks: receipts with no linked order or membership (orphans), receipts where the payer name
 is missing, and periods with a receipt count that does not match the transaction count.
 
 **Watch out for blank names on donation receipts:** a receipt using a full-name variable comes out

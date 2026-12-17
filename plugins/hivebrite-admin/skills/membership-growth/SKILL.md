@@ -1,6 +1,6 @@
 ---
 name: membership-growth
-description: Grow and protect paid membership in a Hivebrite community — catch members lapsing before renewal, find free members worth upgrading, audit plan sprawl, and record subscriptions on a member's behalf. Use when the user asks about renewals, expiring memberships, auto-renewal, membership churn, upgrading free members, membership plans or tiers, subscription revenue, or wants to add or cancel a subscription for someone or move members to another plan.
+description: Grow and protect paid membership in a Hivebrite community — catch members lapsing before renewal, find free members worth upgrading, audit plan sprawl, and add, renew, cancel, end or move a member's membership. Use when the user asks about renewals, expiring memberships, auto-renewal, failed renewal payments, membership churn, upgrading free members, membership plans or tiers, membership revenue, renewal reminder emails, or wants to add or cancel a membership (subscription) for someone or move members to another plan.
 metadata:
   category: Engage and grow
 ---
@@ -9,90 +9,121 @@ metadata:
 
 Most membership churn is **passive** — people forget to renew rather than deciding to leave. That
 single fact shapes this whole skill: the value is in reaching people *before* the expiry date, not
-in reporting on it afterwards. Answer in the names the admin sees: memberships (plans and
-subscriptions, not belonging to a group), members, groups (`topic` in the tools), community.
+in reporting on it afterwards. Answer in the names the admin sees: membership types (plans), a
+member's memberships (what admins may call subscriptions; not belonging to a group), members,
+groups (`topic` in some tools), community.
 
 **Before a renewal drive, an upgrade push or a plan review**, ask "How many members do we need to
 keep this year, and who is at risk?" The outcome number is the **renewal rate and the membership
-revenue kept**, against the same period last year. Record today's value: the subscriptions due in
-the window and their revenue (`hivebrite-getting-started`, "Outcome first, then proof"). Recording,
-cancelling or moving one member's subscription skips this.
+revenue kept**, against the same period last year. Record today's value: the memberships due in
+the window and their revenue (`hivebrite-getting-started`, "Outcome first, then proof"). Adding,
+renewing, cancelling or moving one member's membership skips this.
 
-## Before you write anything: two things to know
+## Before you write anything: four things to know
 
-**1. Cancelling stops the renewal, not the access.** `cancel-membership-subscription` sets
-`canceled_at` and turns off renewal; the member keeps access until `expires_at`, which does not
-change, whatever the tool's description says about "immediate". Ending a membership immediately (a
-duplicate or a refund) is done in the back office. Say this before cancelling, and get an explicit
-yes.
+**1. Cancel, terminate and update do different things.** `cancel-membership` stops the renewal:
+the member keeps the membership and its rights until `expires_at`, which does not change.
+`terminate-membership` ends it today and keeps the record with its dates and payments.
+`update-membership` moves `expires_at` (or changes `notes`) and sends no email. Say which one you
+are about to use, what it does to the end date, and get an explicit yes.
 
-**2. Admin-created subscriptions are never recurring.** A subscription you create via
-`create-membership-subscription` will not auto-renew, regardless of the plan's periodicity. If the
-admin expects the member to renew automatically, say plainly that it will not, and that recurring
-setup requires the member to subscribe themselves. A subscription created this way comes back with
-`is_recurring: false` and `created_by_admin: true`.
+**2. Memberships added by an admin never renew by themselves.** `create-membership` gives a
+membership with `recurring` false and `added_by_admin` true, whatever the plan allows, and charges
+nothing. If the admin expects automatic renewal, say plainly that it will not happen and that
+automatic renewal starts when the member buys the plan themselves.
+
+**3. Most of these writes email the member by default.** `cancel-membership`,
+`terminate-membership` and `renew-membership` send the member an email unless
+`suppress_notifications` is true; `create-membership` emails only with `send_confirmation_email`
+true; `update-membership` and manual payments email no one. Ask the admin which they want before
+each write, and say it in the confirmation.
+
+**4. Send an `Idempotency-Key` on every write.** Use a new value per intended write and the same
+value when retrying it: a retried `renew-membership` then adds one period, not two, and a retried
+`create-membership` returns the first membership.
 
 ## The data you have
 
-| Tool | Returns | Filters |
+| Tool | Returns | Filters and paging |
 |---|---|---|
-| `list-membership-subscriptions` | user, membership_type, payment_option, `expires_at`, `canceled_at`, `is_recurring` | `parent` (`network` for the community, `topic` for a group, or `all`), `parent_id`, `user_id`, `updated_since` |
-| `list-membership-types` | id, name, description, currency, periodicity, price, `recurring_mode` — **no subscriber count** | `parent`, `parent_id`, `updated_since` |
-| `list-membership-payment-options` | per plan (path `id`): each option's name, price (as text), currency, periodicity, `recurring_mode`, `is_active` | — |
+| `list-memberships` | `user_id`, `membership_type_id`, `payment_option_id`, `status`, `recurring`, `is_renewable`, `price`, `currency`, `payment_method_type`, `created_at`, `expires_at`, `cancelled_at`, `cancelled_by`, `added_by_admin`, `notes`, `total_paid` | `status` (one or more of `active`, `cancelled`, `expired`, `retry`), `user_id`, `membership_type_id`, `parent_scope` (`any`, `network`, `all_groups`), `group_ids`, `updated_after`. Pages with `page_size` (up to 100) and the `after` cursor |
+| `list-membership-types` | the whole plan: name, description, `group_id`, `status` (draft or published), currency, `payment_options` (each option's id, name, price, duration, `recurring_mode`, `is_active`), `active_membership_count`, `has_memberships` | `parent_scope`, `group_ids`, `status`, `updated_after`. Pages with `limit` (up to 100) and `offset` |
+| `list-membership-type-emails` | a plan's five automatic emails: confirmations and the three reminders, each with `enabled`, subject and `reminder_day` | the plan `id` |
 
-**There is no `state` or `status` field on a subscription.** So "expiring soon" and "active" are not
-filters you can ask for — you derive them yourself from `expires_at` and `canceled_at`. Fetch with
-`per_page` of 25 at most (a larger page is refused), then filter locally on the dates.
+**Status is a server-side filter; "expiring soon" is not.** `status` gives `active` (running and
+renewing as set), `cancelled` (will not renew, runs until `expires_at`), `expired` and `retry` (an
+automatic renewal payment failed and is being retried). The expiry window is yours to apply:
+filter `expires_at` locally. Ids are strings. Page with `page_size` 100 and pass
+`pagination.end_cursor` as `after` while `pagination.has_next_page` is true, keeping the same
+filters; `pagination.total` gives the count first (`page_size: 1`).
 
-**`expires_at` can be `null`**. A null expiry is a subscription with no end
-date — it is **not** expiring, and it must not fall into a "lapsing soon" bucket through a careless
-date comparison. Treat null as perpetual, count it separately, and mention it if the community has many.
+**`expires_at` can be `null`**: a lifelong membership, **not** expiring. Keep it out of any
+"lapsing soon" bucket, count it separately, and mention it if the community has many.
 
-The response also carries useful fields: **`created_by_admin`** (which confirms whether a
-subscription was recorded by staff rather than purchased), `number_of_admin_renewals`,
-`number_of_user_renewals`, `payment_method`, and `manual_transactions_ids`.
+**Each row carries its own `price` and `currency`**, the amount the member bought it at, so revenue
+at risk comes from the rows themselves, per currency. `total_paid` adds the online payments and the
+ones recorded by hand. Names take one `list-users` call on `user_ids` (25 a call, as numbers); plan
+names come from `list-membership-types`.
 
-And note the tool returns **ids, not embedded objects** — `user_id`, `membership_type_id`,
-`payment_option_id`. Names take one `list-users` call on `user_ids`, and `list-membership-types` for the plans.
+**When `meta.scoped_by_permission` is true**, the admin manages memberships in some groups only and
+the list is not the whole community. Say so in the answer.
 
-**"Add each member's expiry date to this list."** Read the subscriptions once for the whole
-community (`list-membership-subscriptions`, `per_page: 25`, page by page; `pagination.total` says how
-many pages first), then match on `user_id` locally. Per member, keep the latest `expires_at`, and when one of their rows has a null `expires_at` that
-row wins (no end date outlasts any date); mark it
-"will not renew" when that row has `canceled_at` set (access still runs to the date), write "no end
-date" for a null expiry, and "no membership" when no row matches. Never call it once per member with `user_id`: a list of 500 members becomes 500
-calls. If the community holds far more subscriptions than the list has members (more than about
-10 pages), say so and agree the cost first. For a list of 25 members or fewer, resolve the names
-with one `list-users` call on `user_ids`.
+**"Add each member's expiry date to this list."** Read the memberships once for the whole
+community (`list-memberships`, `page_size` 100, cursor by cursor; `pagination.total` says how many
+pages first), then match on `user_id` locally. Per member, keep the latest `expires_at`, and when
+one of their rows has a null `expires_at` that row wins (no end date outlasts any date); mark it
+"will not renew" when that row's `status` is `cancelled` (access still runs to the date), write "no
+end date" for a null expiry, and "no membership" when no row matches. Never call it once per member
+with `user_id`: a list of 500 members becomes 500 calls. If the community holds far more memberships
+than the list has members (more than about 10 pages), say so and agree the cost first.
 
-**`is_recurring` is the auto-renewal flag.** It is the most important field in the renewal workflow:
-a subscription expiring soon *with* recurring on will renew itself; one *without* it will simply
-lapse. Only the second group needs a human. If a response does not carry `is_recurring`, say that
-auto-renewal status is unknown for those rows rather than counting them as lapsing.
+**`recurring` is the auto-renewal flag.** It is the most important field in the renewal workflow:
+a membership expiring soon *with* `recurring` true renews itself; one *without* it simply lapses.
+Only the second group needs a person. If a row does not carry `recurring`, say that auto-renewal
+status is unknown for it rather than counting it as lapsing.
 
 ## Play 1 — Renewal risk (the highest-value one)
 
-The segment that matters: **expiring in the next 30 days AND `is_recurring` false**.
+The segment that matters: **expiring in the next 30 days AND `recurring` false**, plus the
+**payments failing now**.
 
-1. `list-membership-subscriptions` with `per_page` of 25 at most, then filter locally for
-   `expires_at` inside the next 30 days and `canceled_at` empty.
-2. Drop anyone with `is_recurring: true` — they renew themselves. Mentioning them dilutes the list.
-3. Join `list-membership-types` for the plan name, and take the price from the subscription's
-   `payment_option_id` in `list-membership-payment-options` (one call per plan, not per member), so
-   the admin knows what is at stake per person.
-4. Cross-reference activity in **one** call: `list-users` with the lapsing members' ids as
+1. `list-memberships` with `status` [`active`] and `page_size` 100, then keep locally the rows with
+   `expires_at` inside the next 30 days. Cancelled memberships are already out: their renewal was
+   stopped on purpose (`cancelled_by` says by whom), and a reminder is not the answer for them.
+2. Drop anyone with `recurring` true — they renew themselves. Mentioning them dilutes the list.
+3. A second, small call: `list-memberships` with `status` [`retry`]. These members' automatic
+   renewal payment failed and is being retried: usually an expired card. They need a short,
+   practical message ("update your card"), not a renewal pitch, and they come first.
+4. Revenue per row is its `price` in its `currency`; the plan name comes from
+   `list-membership-types` (one call, `limit` 100).
+5. Cross-reference activity in **one** call: `list-users` with the lapsing members' ids as
    `user_ids`, `visited_since` set to the date you choose, `per_page: 25`, and no
    `advanced_search_query` (it would drop both filters). It returns, with names and emails, only the
    members seen since that date; everyone else on the list was not. Split the list in two:
    - **Engaged: remind** (seen recently) — a reminder to renew is enough.
    - **Dormant: personal call** — **a high-paying member who has gone quiet before renewal is
-     the single most recoverable churn signal there is** — worth a real person, not a template.
+     the most recoverable churn signal there is** — worth a real person, not a template.
+6. Check `is_renewable` on the lapsing rows: when it is false, the member cannot renew by paying
+   again yet (the plan's renewal window has not opened), so time the reminder for when it opens
+   (`renewal_window_days` on the payment option, in `list-membership-types`).
 
-Present each list as: member, plan, price, expiry date, last seen. Sort by revenue, and give the
-**total revenue at risk** at the top. If some rows carry no `is_recurring`, list them apart as
-"auto-renewal unknown" rather than in either group. Record the count and the revenue at risk as
-the starting value, and set the check-in for the day after the last expiry date: how many renewed,
-and how much of the revenue was kept.
+Present each list as: member, plan, price and currency, expiry date, last seen. Sort by revenue,
+and give the **total revenue at risk per currency** at the top. If some rows carry no `recurring`,
+list them apart as "auto-renewal unknown". Record the count and the revenue at risk as the starting
+value, and set the check-in for the day after the last expiry date: how many renewed, and how much
+of the revenue was kept.
+
+**Check the automatic reminders first.** Each plan sends its own reminders
+(`membership_before_expiration_reminder`, `membership_after_expiration_reminder`,
+`membership_renew_reminder`): read them with `list-membership-type-emails` for the plans on the
+list, and report which are switched off and on which day each goes out (`reminder_day`). A plan
+whose reminder is off explains part of the lapsing list, and fixing it helps every future renewal,
+not only this drive. To switch one on, change its day or reword it, use
+`update-membership-type-email` (the plan `id` and the email's `email_id`, only the fields that
+change): show the current and new values, save the current subject, content, `enabled` and
+`reminder_day` to a local backup file, and get a yes. It changes that plan's copy only; the
+community's own templates, which new plans copy, are read with `list-membership-emails` and changed
+with `update-membership-email` the same way.
 
 Then offer the outreach, and say up front how it goes out (see `comms-and-campaigns`): you draft
 the message, put the segment on a user list after a yes on its title and count, and send the email
@@ -103,8 +134,9 @@ campaign to it after a separate, explicit yes.
 The best upgrade message is not "become a member", it is "you came to three events this year — here
 is what you would unlock". So build the segment from **behaviour**, not from plan status alone.
 
-1. Members on a free plan (price 0 in `list-membership-payment-options`) or with no subscription
-   at all: the inverse of the paid subscriber list.
+1. Members on a free plan (a payment option with no price, in `list-membership-types`, matched on
+   the membership's `payment_option_id`) or with no membership at all: the inverse of the paid
+   member list.
 2. Keep those with **2 or more events or posts in the last 60 days**: event attendance
    (`list-event-attendees` over the window, paged with `limit` and `offset`; `list-event-rsvps`
    with `state: attending` for RSVP events) or posts (`list-posts` with `published_at.gt`).
@@ -119,7 +151,7 @@ is what you would unlock". So build the segment from **behaviour**, not from pla
 Keep both sides bounded and say what window you used. This is an intersection done locally, so
 scope it — recent joiners or one cluster (`sub_network` in the tools), not the whole member base.
 The outcome number is upgrades: at the check-in (60 days on), count how many of the 10 now hold a
-paid subscription.
+paid membership.
 
 ## Play 3 — Entry-payment members who never arrived
 
@@ -131,8 +163,8 @@ three-step welcome, and a personal call for anyone silent 14 days or more.
 
 High-value plans whose members stopped coming, before the renewal date makes it urgent.
 
-1. From one subscription walk, keep current rows (`canceled_at` empty, `expires_at` in the future
-   or null) on the plans the admin calls high-value (or the top price band).
+1. From one `list-memberships` walk with `status` [`active`, `retry`], keep the rows on the plans
+   the admin calls high-value (or the top `price` band).
 2. `list-users` with those ids as `user_ids` (25 a call), `visited_since` 45 days ago: whoever is
    **not** returned has not logged in for 45 days or more.
 3. Upcoming bookings: `list-events` with `starts_after` today, then `list-event-bookings` and
@@ -147,112 +179,180 @@ High-value plans whose members stopped coming, before the renewal date makes it 
 
 ## Play 5 — Plan audit
 
-Quarterly hygiene, read-only. `list-membership-types` does **not** return a subscriber count, so
-count per plan yourself: page `list-membership-subscriptions` (`per_page` 25) once and tally
-`membership_type_id`, leaving out rows with `canceled_at` set or `expires_at` in the past. Say how
-many subscriptions you read; on a large community, offer to check only the plans the admin
-suspects. Per plan, show:
+Quarterly hygiene, read-only. One `list-membership-types` call (`limit` 100, `parent_scope` `any`
+to include the groups' plans) gives every plan with its options and `active_membership_count`
+(members who hold it now, which can include cancelled memberships still running to their end). For
+the rest, page `list-memberships` once (`page_size` 100) and tally per `membership_type_id`. Per
+plan, show:
 
-- **Subscribers** (current rows)
+- **Current members**: rows with `status` `active` or `retry`, and apart the `cancelled` ones still
+  running (leaving at their end date). Give `active_membership_count` next to your tally and say
+  which you used.
 - **Purchases in the last 6 months**: rows whose `created_at` falls in the window.
-- **Price and duration**, from `list-membership-payment-options` (`periodicity`)
+- **Price and duration** of each active payment option (`payment_options`: `price`, `duration`,
+  `recurring_mode`), and whether the plan is a draft or published.
 - Currency, and any **duplicate**: the same duration at different prices, or the same price at
-  different durations
+  different durations; and options still offered (`is_active` true) that nobody bought.
 
-Recommend per plan: **keep**, **merge** (name the plan it merges into and the subscribers it moves),
-or **retire** (with the members affected). Nothing is changed here: moving members is the
-"Moving members between plans" step below, and retiring a plan is done in the back office.
+Say how many memberships you read. Recommend per plan: **keep**, **merge** (name the plan it merges
+into and the members it moves), or **retire** (with the members affected). Nothing is changed in
+the audit itself; each recommendation is carried out afterwards, with its own confirmation:
 
-**Close on the outcome:** the number of plans today and after the recommendations, and the
-subscribers and yearly revenue they carry (that revenue must not drop when plans merge). Tag it
-*Admin gain* (fewer plans to run) and *Organization outcome* (revenue kept), and set the check-in
-for a month after the back-office changes: every moved subscriber still subscribed, the revenue
-unchanged.
+- **Retire a plan**: `unpublish-membership-type` takes it off sale. Memberships already held are
+  kept, run to their end and renew as before; nobody is notified and no money moves. Publish it
+  again with `publish-membership-type` if needed. Deleting a plan is done in the back office, and
+  only for a plan nobody ever held (`has_memberships` false).
+- **Stop offering one price** of a plan: `update-membership-type` with that option's `id` and
+  `is_active` false in `payment_options`. Options are never deleted.
+- **Merge**: unpublish the old plan, then move its members ("Moving members between plans" below).
+
+**Close on the outcome:** the number of plans today and after the recommendations, and the members
+and yearly revenue they carry (that revenue must not drop when plans merge). Tag it *Admin gain*
+(fewer plans to run) and *Organization outcome* (revenue kept), and set the check-in for a month
+after the changes: every moved member still holding a membership, the revenue unchanged.
 
 **Watch out for deactivated currencies:** a plan priced in a currency that has been deactivated in
 the community produces a generic "Sorry, an error occurred" at checkout, with nothing in the plan
 itself to explain why. If you spot an unusual currency, flag it for the admin to verify.
 
-## Recording a subscription for a member
+## Adding a membership for a member
 
-`create-membership-subscription` — body under `subscription`. Required: `user_id`,
-`membership_type_id`, `payment_method_type`.
+`create-membership` with `user_id` (from `search-users`) and `membership_type_id` (from
+`list-membership-types`; a draft plan works). Optional: `payment_option_id` (left out, the plan's
+default option), `expires_at` (left out, one period of that option from today, or no end for a
+lifelong option; when sent, it must be in the future), `payment_method_type`, `notes` (admins only)
+and `send_confirmation_email` (false unless the admin wants the member emailed).
 
-`payment_method_type` is an enum: `cash`, `card`, `check`, `direct_debit`, `bank_transfer`,
-`external_institution`, `sepa_debit`, `ideal`, `bancontact`. Ask which one rather than defaulting —
+`payment_method_type` takes `cash`, `card`, `check`, `direct_debit`, `bank_transfer`,
+`external_institution`, `sepa_debit`, `ideal` or `bancontact`. Ask which one rather than defaulting:
 it is what the finance record will say.
 
-Optional: `payment_option_id`, `expires_at`, `notes`, and `send_confirmation_email: true` to email
-the member a confirmation (ask the admin whether they want it).
+Nothing is charged. When the member paid outside the platform, record that payment next with
+`create-membership-manual-transaction` (the `finance-and-reconciliation` skill), so `total_paid`
+tells the truth. A member who already holds a running, uncancelled membership of the plan is refused
+(`membership_already_held`): check their rows in the dry run.
 
-Discover ids first with `list-membership-types` and `list-membership-payment-options`. Confirm the
-member, plan name, price and expiry back to the admin before creating, and **restate that it will not
-auto-renew**. The subscription is final from the assistant: it stays until removed in the back
-office (`hivebrite-getting-started` Step 3 rule 1).
+Confirm the member, plan, option and price, expiry date and whether they are emailed before
+creating, and **restate that it will not auto-renew**. The membership stays until removed in the
+back office (`hivebrite-getting-started` Step 3 rule 1).
 
-## Cancelling
+## Cancelling or ending a membership
 
-`cancel-membership-subscription` — path `id`, body under `subscription` with `user_id` (which must
-match the subscription owner). Add `send_email: true` to tell the member by email; leave it out to
-cancel silently. The answer is empty on success: confirm with `list-membership-subscriptions`
-filtered on `user_id`, where `canceled_at` is now set and `expires_at` keeps its old date. Leave such rows out of any "expiring" list.
+- **`cancel-membership`** (the membership `id`): renewal stops, access runs until `expires_at`.
+  `status` becomes `cancelled`, `recurring` false; nothing is refunded. Refused for a membership
+  already cancelled or already ended.
+- **`terminate-membership`** (the membership `id`): ends it today, for a duplicate, a refund handled
+  in the gateway, or before giving the member a different plan. `expires_at` becomes now and
+  `status` `expired`; the record and its payments stay. Nothing is refunded. If the payment option
+  has a grace period, the member keeps the rights until it ends.
 
-Before cancelling: state the member's name, the plan, that renewal stops but access runs until
-`expires_at` (give the date), that ending access sooner is a back-office step, and whether the member
-will be emailed. Get an explicit yes. Treat it as final: `renew-membership-subscription` on a
-cancelled subscription clears `canceled_at`, but it also adds a period and changes the renewal
-count and notes (see "Renewing"), so it is not a clean undo. Say so rather than offering it as one.
+Both email the member the cancellation unless `suppress_notifications` is true. Both answer with the
+membership as saved: show its new `status` and `expires_at` from that answer, no read-back needed.
 
-## Renewing
+Before either: state the member's name, the plan, the current `expires_at` and what it becomes,
+whether the member will be emailed, and save the membership's current values (`status`,
+`expires_at`, `recurring`, `notes`) to a local backup. Get an explicit yes. Treat both as final. A
+cancelled membership the member had bought with automatic renewal cannot be set to renew again from
+the assistant: the member buys it again. For a cancelled one an admin added, `renew-membership`
+clears the cancellation but adds a period; follow it with `update-membership` to put `expires_at`
+back if the admin wants only the cancellation undone, and say both steps before starting.
 
-`renew-membership-subscription` — path `id`, body under `subscription` with `user_id` (the
-subscription owner) and optional `notes`. It changes the **same subscription**:
+## Renewing or changing the end date
 
-- `expires_at` moves on by one period of the plan (one year later on a yearly plan);
-- `number_of_admin_renewals` goes up by one;
-- `notes` is replaced by what you send, and cleared when you send none: carry the old notes over
-  if they matter;
-- a cancelled subscription is cancelled no longer (`canceled_at` is cleared).
+- **`renew-membership`** (the membership `id`, optional `notes`): adds one period counted from the
+  current `expires_at`, not from today, so a membership that ended long ago can still be in the past
+  after one renewal. A cancellation is cleared. `notes`, when sent, replace the current ones;
+  left out, they stay. The member gets the confirmation email unless `suppress_notifications` is
+  true. Refused for a lifelong membership and for one bought with automatic renewal: move that
+  one's end with `update-membership`.
+- **`update-membership`** (the membership `id`, and only `expires_at` and/or `notes`): sets a new end
+  date, which must be after today. On an expired membership a future date makes it active again
+  until then; on a cancelled one it moves the end and it still does not renew. No email. Use it for
+  a goodwill extension, a corrected date, or to line up a member's end date with the plan's cycle.
 
-It takes no payment and creates no receipt and no transaction. When the member paid outside Hivebrite,
-log it afterwards with `create-manual-transaction` (the `finance-and-reconciliation` skill). A
-subscription with no `expires_at` is lifelong and cannot be renewed. Before renewing, show the
-member, the plan, the current and new `expires_at`, the notes that will be kept, and whether the
-subscription is currently cancelled; save those values in a local backup and get a yes.
+Neither takes a payment. When the member paid outside the platform, log it afterwards with
+`create-membership-manual-transaction` (the `finance-and-reconciliation` skill). Before writing,
+show the member, the plan, the current and new `expires_at`, the notes before and after, and
+whether the membership is currently cancelled; save those values in a local backup and get a yes.
+Send an `Idempotency-Key`, always on `renew-membership`.
 
-## Creating a plan
+## Creating and changing a plan
 
-`create-membership-type` (body under `type`; `currency`, `periodicity` and `price` required) also
-creates a **default payment option** for the new plan. Read it with
-`list-membership-payment-options` before adding any with `create-membership-payment-option`, so the
-plan does not end up with two options at the same price and duration. Show the plan and its
-options and confirm before each create; a plan stays until removed in the back office.
+`create-membership-type` with `name` and `payment_options` (at least one, each with `name`,
+`duration` (`{"kind": "fixed", "unit": "year", "count": 1}` or `{"kind": "lifelong"}`) and
+optionally `price`, `recurring_mode` `never` or `always`, `renewal_window_days`,
+`grace_period_days`). Optional on the plan: `description`, `currency`, `payment_account_id`
+(needed before a paid plan can be published), `group_id` for a group's own plan (fixed at creation),
+`permission_ids` (from `list-membership-type-permissions`, community plans only: what holding it
+grants, as a role would), visibility (`listed_on_memberships_page`, `hidden_from_current_members`)
+and `restrictions`. A community without the advanced membership options takes one payment option
+per plan.
+
+The plan is created as a **draft** only admins see, with its five automatic emails copied from the
+community's. Review them with `list-membership-type-emails`, then `publish-membership-type` puts it
+on sale: a plan missing something (a payment account for a paid option, a condition for a
+restricted plan) is refused with the list of problems and stays a draft. Publishing notifies no one.
+
+`update-membership-type` changes a plan: send only what changes. In `payment_options`, an item with
+an option's `id` changes that option and an item without one adds an option; options left out are
+kept. A new price, duration or currency applies to new purchases only. Read the plan with
+`get-membership-type` first and save it to a local backup file.
+
+Show the plan and its options and confirm before each create, publish or update; a plan stays until
+removed in the back office.
 
 ## Moving members between plans
 
-"Move everyone on the old plan to the new one" is a cancel plus a create for each member. There is
+"Move everyone on the old plan to the new one" is a create plus an end for each member. There is
 no bulk tool for either, so it is two calls a member, and both writes are permanent.
 
-1. **Read once.** Page `list-membership-subscriptions` once and keep the rows on the old plan
-   (`membership_type_id`) with `canceled_at` empty. Never call it once per member with `user_id`.
-   Join names with one `list-users` call per 25 members, filtered on `user_ids`.
+1. **Read once.** Page `list-memberships` once with `membership_type_id` set to the old plan and
+   `status` [`active`, `retry`]. Never call it once per member with `user_id`. Join names with one
+   `list-users` call per 25 members, filtered on `user_ids`. Leave out anyone who already holds the
+   new plan.
 2. **Dry run.** Show the list: member, old plan and its expiry date, new plan and its expiry.
-   Restate that cancelling the old plan only stops its renewal (the member holds both plans until
-   the old one expires), that the new subscription will not auto-renew, and
-   whether either step emails the member (`send_email` on the cancel, `send_confirmation_email` on
-   the create; usually leave both off for a migration). Save the current subscriptions (id,
-   `user_id`, `membership_type_id`, `expires_at`) to a local CSV or JSON backup and tell the admin
-   where it is. Get an explicit yes.
+   Agree with the admin how the old one ends: `terminate-membership` (ends today, so the member
+   holds one plan; carry the old `expires_at` onto the new membership to keep the paid-up period)
+   or `cancel-membership` (the old one runs to its date, so the member holds both until then).
+   Restate that the new membership will not auto-renew, and whether either step emails the member
+   (`send_confirmation_email` on the create, `suppress_notifications` on the end; for a migration
+   usually no email, so `suppress_notifications` true). Save the current memberships (id,
+   `user_id`, `membership_type_id`, `expires_at`, `status`, `notes`) to a local CSV or JSON backup
+   and tell the admin where it is. Get an explicit yes.
 3. **Agree the cost and the batches.** Say how many calls it will take (two a member) and work in
    batches the admin agrees (for example 25 members), checking each batch before the next.
-4. **For each member:** `create-membership-subscription` on the new plan first, carrying the old
-   `expires_at` over if the admin wants to keep the paid-up period, then
-   `cancel-membership-subscription` on the old one. Creating first means a failure never leaves a
-   member with no plan. The create answer is the new subscription: do not read it back.
-5. **Check once at the end**, not per member: one `list-membership-subscriptions` pass with
-   `updated_since` set to the start of the run shows every new and cancelled row.
+4. **For each member:** `create-membership` on the new plan first, then `terminate-membership` or
+   `cancel-membership` on the old one, each with its own `Idempotency-Key`. Creating first means a
+   failure never leaves a member with no plan. Each answer is the membership as saved: do not read
+   it back.
+5. **Check once at the end**, not per member: one `list-memberships` pass with `updated_after` set
+   to the start of the run shows every new and ended row.
 6. Pace the calls (about 150 a minute per person at most). On "Too many requests", stop, wait about
    a minute and continue; never retry in a loop.
+
+## Configuring the memberships page and checkout
+
+These settings shape what members see when they buy, and each is now read and changed from the
+assistant. Read first, show current → new, back up the current values, confirm, then write:
+
+- **Settings**: `get-membership-settings` / `update-membership-settings` (whether the Memberships
+  tab is published, online payment, multiple purchases, the page introduction, the success page;
+  with `group_id`, a group's success page and admin notifications).
+- **The form**: `list-membership-standard-fields` / `update-membership-standard-field` (ask for
+  email, first and last name, and whether they are required) and `list-membership-questions` /
+  `create-membership-question` / `update-membership-question` (ask an existing member profile custom
+  field on the form, and require it or not; the custom field itself is created in the back office).
+- **Add-ons and donations at checkout**: `list-membership-add-ons` / `create-membership-add-on` /
+  `update-membership-add-on`, and `list-membership-donation-campaigns` /
+  `create-membership-donation-campaign` / `update-membership-donation-campaign`. `total_raised` and
+  `donations_count` on a campaign show what members gave at checkout. Add-ons also need the Events
+  module and its add-ons option.
+
+None of these notify anyone. A full spreadsheet of memberships, or of every item bought with them
+(memberships, add-ons, donations), comes from `create-membership-export` with `kind` `memberships`
+or `orders`: check it with `get-membership-export` until it is completed, then give the admin the
+download link before it expires. An email goes out when the file is ready unless
+`suppress_notifications` is true.
 
 ## Reporting
 
@@ -260,9 +360,10 @@ no bulk tool for either, so it is two calls a member, and both writes are perman
   value and last year ("renewed 31 of 40, £9,800 of £11,200 kept; 72% at this point last year"),
   tagged *Organization outcome*, with the next check-in date. Reminders sent, opens or event
   registrations along the way are supporting signals.
-- **Money at risk, not member counts.** "£4,200 across 14 lapsing subscriptions" lands; "14 members
-  expiring" does not.
-- **Separate will-lapse from will-renew.** Only the non-recurring group is actionable.
+- **Money at risk, not member counts.** "£4,200 across 14 lapsing memberships" lands; "14 members
+  expiring" does not. Per currency, always.
+- **Separate will-lapse from will-renew.** Only the non-recurring group, and the payments being
+  retried, are actionable.
 - **Give each row one action** — personal message, call, or let it lapse.
-- **Say what you derived locally.** Since expiry status is not a server-side filter, be explicit
-  that you fetched and filtered on dates, and over what page size.
+- **Say what you derived locally.** The expiry window is applied to the rows you read, so say which
+  statuses you asked for and over how many rows.

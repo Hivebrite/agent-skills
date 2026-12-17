@@ -21,10 +21,11 @@ Never rely on the default. Start at 10–25, and at 3–5 on the image-heavy lis
 - `page` and `per_page`: most admin tools. `per_page` is capped at **25**, and a larger value is
   refused, not trimmed.
 - `limit` and `offset`: the newer admin tools (groups, events and their registrations, news, forum,
-  media, organizations, comments, reactions, polls, user lists, journeys) and most User MCP lists,
-  usually up to 100.
-- `page_size` and an `after` cursor: `list-audit-logs`, `search-users`, `list-group-members` and
-  `list-group-prospects`, and on the User MCP `search-members`, `list-comments`,
+  media, organizations, comments, reactions, polls, user lists, journeys, mentoring programs and
+  their mentors, mentees and matches, opportunity categories and custom fields, membership types and
+  the other membership settings lists) and most User MCP lists, usually up to 100.
+- `page_size` and an `after` cursor: `list-audit-logs`, `search-users`, `list-group-members`,
+  `list-group-prospects`, `list-memberships` and `list-opportunities` (up to 100), and on the User MCP `search-members`, `list-comments`,
   `list-notifications`, `list-schools`, `list-fields-of-study` and `list-education-degrees`. Pass the previous page's `end_cursor` as `after`.
 
 Where `excluded_fields` exists, use it: it cuts more than a smaller page does.
@@ -44,7 +45,8 @@ Where `excluded_fields` exists, use it: it cuts more than a smaller page does.
 
 For **member counts**, the cheapest correct method is one call: `list-users` with the right filter,
 `per_page: 1`, and read **`pagination.total`**. Negligible tokens, exact number. Most list tools expose
-the same `pagination.total`, so this works for group memberships, subscriptions and event attendees too.
+the same `pagination.total`, so this works for group memberships, members' memberships
+(`list-memberships` with `page_size: 1`) and event attendees too.
 
 For **trends**, run the same filtered count over each window and compare the totals.
 
@@ -80,7 +82,7 @@ tool would.
 
 - **No `get-*` after a list.** The list rows already carry most fields: `list-users`,
   `list-organizations` and the like return the full record. Call `get-*` only for a field the list
-  does not return. Per-member list calls (`list-membership-subscriptions` with one `user_id`, then
+  does not return. Per-member list calls (`list-memberships` with one `user_id`, then
   the next) are the same mistake: page the network-wide list once and match on ids.
 - **No read-back after a write.** A create or update answers with the record as saved. Re-read only
   when a field you need is missing from that answer, such as a file still being scanned.
@@ -104,8 +106,8 @@ Before a workflow that touches many records, count the calls out loud in your he
 - **Unknown size** → get the count first, then decide with the admin.
 
 Prefer the `bulk-*` tools for multi-record writes; where none exists (`update-news-post`,
-`update-group`, `create-membership-subscription`, `create-business-opportunity`,
-`update-business-opportunity`), say the loop is expensive and agree a batch size with the admin
+`update-group`, `create-membership`, `cancel-membership`, `create-opportunity`,
+`renew-opportunity`), say the loop is expensive and agree a batch size with the admin
 before starting. One bulk call beats fifty single ones on both
 cost and reliability. They come in three kinds:
 
@@ -115,7 +117,9 @@ cost and reliability. They come in three kinds:
 - **Each item on its own** (the answer lists which items failed; resend only those):
   `bulk-create-event-rsvps`, `bulk-create-forum-discussions` and
   `bulk-create-or-update-organizations` (500 per call), `bulk-create-news-posts`,
-  `bulk-create-media-files` and `bulk-create-media-folders` (100 per call).
+  `bulk-create-media-files` and `bulk-create-media-folders` (100 per call),
+  `bulk-create-mentoring-program-relationships` (500 per call) and
+  `bulk-update-mentoring-program-emails` (one program's emails).
 - **Background operations** (up to 10,000 ids, an `Idempotency-Key` required, applied over the
   next minutes): `bulk-update-group-members`, `bulk-update-group-prospects` and
   `bulk-update-user-list-users`. Below 1,000, `add-group-members`, `add-group-prospects` and

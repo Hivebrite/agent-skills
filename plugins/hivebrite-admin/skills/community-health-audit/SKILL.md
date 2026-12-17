@@ -22,7 +22,7 @@ risk), and record today's value so next month's audit can show the change. See
 **Vocabulary.** Describe member behaviour as **engaged** or **dormant**, and keep active / inactive
 for the back-office account status. Always separate members who were **never engaged** from those
 who **lapsed** — they need different actions. Answer in the names the admin sees: groups (`topic` in
-the tools), memberships (plans and subscriptions, not belonging to a group), members.
+the tools), memberships (plans and members' memberships, not belonging to a group), members.
 
 ## Lens 1 — Group health
 
@@ -125,15 +125,17 @@ whether they have anything upcoming. Someone with a booking next week is not chu
 
 ## Lens 3 — Membership and renewal risk
 
-**Gather:** `list-membership-subscriptions`, plus `list-membership-types` for plan names and
-prices.
+**Gather:** `list-memberships` with `status` [`active`] (each row carries its `price` and
+`currency`), a second small call with `status` [`retry`] for the automatic renewals whose payment is
+failing, plus `list-membership-types` for plan names.
 
 Most membership churn is passive — people forget rather than decide to leave — so the window
-matters. Surface subscriptions **expiring in the next 30 days** without auto-renewal (`is_recurring`
+matters. Surface memberships **expiring in the next 30 days** without auto-renewal (`recurring`
 false; if the field is not returned, say auto-renewal status is unknown rather than treating every
-expiry as a lapse). `list-membership-subscriptions` has no expiry filter, so read `pagination.total`
-first and agree the walk if it is more than a few pages; filter on `expires_at` yourself, and count an
-empty `expires_at` as "no end date", not as expiring. Then split them:
+expiry as a lapse). The expiry window is not a filter, so read `pagination.total` first
+(`page_size: 1`) and agree the walk if it is more than a few pages of 100; filter on `expires_at`
+yourself, and count an empty `expires_at` as "no end date", not as expiring. List the failing
+payments apart, first: those members chose to stay. Then split the lapsing ones:
 
 - **Engaged** (seen recently) — a renewal reminder is enough.
 - **Dormant** — a personal call. A high-paying member going quiet before renewal is the single
@@ -143,8 +145,9 @@ Sort each list by revenue and give the **total revenue at risk**. The `membershi
 the full renewal play.
 
 **Plan sprawl** is the second pass: plans with no purchases in six months, plans with very few
-active subscribers, and duplicate durations or inconsistent pricing. Plan sprawl is invisible until
-members start choosing the wrong plan by mistake.
+current members (`active_membership_count` on each plan), and duplicate durations or inconsistent
+pricing. Plan sprawl is invisible until members start choosing the wrong plan by mistake. Retiring
+a plan is `unpublish-membership-type` once the admin chooses it (see `membership-growth`, Play 5).
 
 ## Lens 4 — Isolated members
 
@@ -186,12 +189,12 @@ why, and the two or three things worth doing this week. Close on the outcome num
 
 ## Rules
 
-- **Recommend, never execute.** Archiving a group, cancelling a subscription and messaging a member
+- **Recommend, never execute.** Archiving a group, cancelling a membership and messaging a member
   are the admin's calls. Offer to carry each one out after they choose, following
   `hivebrite-getting-started` Step 3 rule 1: show each record and its current → new value, confirm with an
   explicit yes, save the current values to a local backup file before an update (`update-group`),
-  and say the change is final (a cancelled subscription or a sent message cannot be taken back from
-  the assistant).
+  and say the change is final (a sent message cannot be taken back, and a cancelled membership the
+  member bought with automatic renewal does not renew again until they buy it again).
 - **Say what you sampled.** "The 15 largest groups" is honest and useful. Implying full coverage
   when you sampled is what makes an audit unreliable.
 - **Deleting is done in the back office.** "Archive" here means unpublish or make inactive. When

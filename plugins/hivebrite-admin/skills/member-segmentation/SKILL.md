@@ -172,7 +172,7 @@ up often on communities that keep important data in open-text fields.
 
 **"Member type" can mean three different things.** Before filtering on it, find which one the
 community uses: a custom select field (`list-user-data-fields`), a paid membership plan
-(`list-membership-types`, the subscriptions in `membership-growth`) or a member role (`list-roles`).
+(`list-membership-types`, the members' memberships in `membership-growth`) or a member role (`list-roles`).
 If more than one fits, ask the admin which they mean rather than spending calls on each. Filter a
 custom field with `search-users`, or with its three-part name in `list-users` (Rule 4); check the
 total against the unfiltered one before reporting it.

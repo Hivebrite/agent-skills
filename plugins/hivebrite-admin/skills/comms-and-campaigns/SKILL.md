@@ -176,15 +176,14 @@ moment they raised their hand is the highest-value welcome there is.
 **Renewal reminder for members who went quiet** — renewals due in the next 30 days from members with
 no login in 60 days.
 
-1. The renewals: one walk of `list-membership-subscriptions` (`per_page` 25), kept locally to rows
-   with `expires_at` in the next 30 days and `canceled_at` empty; leave out `is_recurring: true`
-   (they renew themselves) and say how many rows had no `is_recurring` (see `membership-growth`,
-   Play 1).
+1. The renewals: one walk of `list-memberships` with `status` [`active`] (`page_size` 100, the
+   `after` cursor), kept locally to rows with `expires_at` in the next 30 days; leave out
+   `recurring` true (they renew themselves) and say how many rows had no `recurring` (see
+   `membership-growth`, Play 1, which also checks each plan's automatic reminder emails first).
 2. The quiet ones: `list-users` with those ids as `user_ids` (25 a call) and `visited_since` 60
    days ago; whoever is not returned has not logged in for 60 days. Leave out `do_not_contact`.
-3. **Show the recipients count and the revenue at stake** (price from
-   `list-membership-payment-options`, per currency) before anything else, and record both as the
-   starting value.
+3. **Show the recipients count and the revenue at stake** (each membership's `price`, per
+   `currency`) before anything else, and record both as the starting value.
 4. Draft the campaign with `create-emailing-campaign` (`display_invitation: false`), reminding them
    of **2 or 3 specific things the community delivered** this year: events held (`list-events` with
    `ends_after` a year ago), news published, a group or program that grew. Ask the admin to confirm

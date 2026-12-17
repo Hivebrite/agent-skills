@@ -51,6 +51,11 @@ Worth knowing:
   `created_at` / `updated_at`. Funds do carry `start_date` / `end_date`, so use the linked fund's
   dates when there is one, and otherwise ask the admin for the deadline.
 
+**Donations at membership checkout:** `list-membership-donation-campaigns` lists the campaigns
+offered when members buy a membership, with `total_raised` and `donations_count`; they are set up
+with the membership settings (`membership-growth`). Don't add that total to an order total, which
+may already count the same gifts.
+
 **`list-donation-funds`** — returns id, external_id, title, description, dates, `campaign_ids`,
 `network_category_id`, `payment_account_id`. **No currency, goal, raised, or status on the fund
 object** — so fund-level progress has to be assembled from campaign goals and gifts.

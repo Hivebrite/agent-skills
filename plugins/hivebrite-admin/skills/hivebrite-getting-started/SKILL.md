@@ -38,6 +38,12 @@ Then:
 Call it again whenever the user names a different network or environment, or you are unsure
 which connection you are on.
 
+**If a tool you expect is not listed**, for example one a saved prompt, another skill or the user
+names, read `replaced_tools` in the `get-mcp-context` answer. It maps each retired tool name to the
+tool or tools that replaced it, with a note when the call changed. Use the successor it names, and
+never pick a look-alike tool by its name. A name in neither the tool list nor `replaced_tools` is
+not available on this connector: say so.
+
 ## Product names and tool names
 
 Admins and members use the names they see in the community and the back office. The tools and
@@ -50,12 +56,12 @@ technical one, and **always answer with the product name**:
 | **Community** | `network`, `network_id` |
 | **Clusters** | `sub_network`, `sub_network_ids`, `list-sub-networks` |
 | **Groups** (some communities rename them Chapters, Hubs, Cohorts…) | `topic`, `topic_id`, the `*-group-*` tools |
-| **Opportunities** (jobs, internships, volunteering…) | `business_opportunity`, `job`, `list-business-opportunities`, `list-opportunities` |
+| **Opportunities** (jobs, internships, volunteering…) | `opportunity`, `business_opportunity`, `job`, `list-opportunities`, `search-opportunities` |
 | **Projects** | `venture`, `list-ventures`, `create-venture-team-member` |
 | **Organizations** | `company`, `organization`, `list-organizations` |
 | **Custom fields** | `customizable_attributes`, `list-customizable-attributes` |
 | **Email campaigns** | `emailing`, `emailing_campaign`, `list-emailing-campaigns` |
-| **Memberships** (plans and subscriptions) | `membership_type`, `list-membership-subscriptions`. Not the same as belonging to a group (`create-group-membership`) |
+| **Memberships** (membership types, or plans, and members' memberships, which admins may call subscriptions) | `membership_type`, `list-membership-types`, `list-memberships`. Not the same as belonging to a group (`create-group-membership`) |
 | **Live feed posts** | `post`, `list-posts`, `list-network-posts` |
 | **Media center** | `list-media-files`, `list-media-folders` |
 | **Custom pages** | `list-customizable-pages`, `get-customizable-page` |
@@ -155,7 +161,7 @@ Most requests belong to a workflow that already exists. Hand off rather than imp
 | Renewals, upgrades, membership plans | `membership-growth` |
 | To lift participation | `boost-engagement` |
 | Group audits, leaders, placing members | `group-management` |
-| Mentoring matches and backlogs | `mentoring-programs` |
+| Mentoring matches, applications, backlogs and program emails | `mentoring-programs` |
 | Fundraising, donors, recurring gifts | `donation-campaigns` |
 | To email or notify members | `comms-and-campaigns` |
 | News, pages, posts, translation, media | `content-and-translation` |
@@ -208,18 +214,20 @@ Three rules that matter more than any map:
    find it in the community or the back office, rather than building an address. Before looping `find-user` over a file, check on
    two or three rows which identifier the network actually fills in.
 3. **Prefer the bulk tool.** When the task mutates more than one record of the same type and a
-   `bulk-*` tool exists, use it rather than looping single calls. There are ten, and they fail in
-   two different ways:
+   `bulk-*` tool exists, use it rather than looping single calls. Besides the group and user-list
+   membership tools (rule 1), there are twelve, and they fail in two different ways:
    - **All-or-nothing:** `bulk-create-users`, `bulk-update-users` (about 500 per call),
      `bulk-create-user-experiences`, `bulk-create-user-educations`. One bad item rolls back the
      whole batch.
    - **Each item on its own:** `bulk-create-event-rsvps`, `bulk-create-forum-discussions`,
      `bulk-create-or-update-organizations` (500 per call), `bulk-create-news-posts`,
-     `bulk-create-media-files`, `bulk-create-media-folders` (100 per call). The others are still
+     `bulk-create-media-files`, `bulk-create-media-folders` (100 per call),
+     `bulk-create-mentoring-program-relationships` (500 per call),
+     `bulk-update-mentoring-program-emails` (one program's emails). The others are still
      written when one fails: read the failed items in the answer and resend only those.
 
-   Where no bulk tool exists (`update-news-post`, `update-group`, `create-membership-subscription`,
-   `create-business-opportunity`, `update-business-opportunity`), many records means one call
+   Where no bulk tool exists (`update-news-post`, `update-group`, `create-membership`,
+   `cancel-membership`, `create-opportunity`, `renew-opportunity`), many records means one call
    each. Say what the loop will cost before starting, agree a batch size with the admin, and pace it
    under the rate limit.
 

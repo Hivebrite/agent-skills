@@ -28,7 +28,7 @@ This file records, module by module, what the tools do and what is done in the b
 | **Image URLs dominate several payloads** | `list-groups`, `list-events` and `list-donation-campaigns` embed image objects containing **signed CloudFront URLs of several hundred characters each** — a group carries three such objects (cover, cover-small, logo) with three URLs apiece. Eight groups produce a response many times larger than the useful content. **Keep the page at 10 or less on these three tools** (`limit` on `list-groups` and `list-events`, `per_page` on `list-donation-campaigns`), and never ask for a wide page "just to see what's there". `list-news`, `list-media-files` and `list-network-posts` are as heavy: keep `limit` at about 10. |
 | **No free-text filtering** | The API cannot filter or aggregate server-side on open-text custom fields. Filtering members by a free-text company name means walking profiles: slow and expensive. |
 | **Permissions always enforced** | The MCP path enforces the admin's back-office permissions. An empty result may be a permission scope, not an empty community. |
-| **Writes are audited, with exceptions** | For communities with the Audit log add-on, MCP actions are logged with the surface `mcp_admin` (User MCP: `mcp_user`, the API: `api_admin`); a new entry can take a minute to appear. Some Admin MCP writes (a forum discussion, a membership type, a subscription, a campaign, an event) can leave no row, so an empty `mcp_admin` answer is not proof of inactivity: check against a known write. Admin MCP reads leave no record; User MCP reads and searches do ("read", "ai_search_global" under `mcp_user`), so filter `actions` to create, update, delete for "what changed". Say so when an admin asks about traceability. |
+| **Writes are audited, with exceptions** | For communities with the Audit log add-on, MCP actions are logged with the surface `mcp_admin` (User MCP: `mcp_user`, the API: `api_admin`); a new entry can take a minute to appear. Some Admin MCP writes (a forum discussion, a membership type, a membership, a campaign, an event) can leave no row, so an empty `mcp_admin` answer is not proof of inactivity: check against a known write. Admin MCP reads leave no record; User MCP reads and searches do ("read", "ai_search_global" under `mcp_user`), so filter `actions` to create, update, delete for "what changed". Say so when an admin asks about traceability. |
 
 ## Events — strong coverage
 
@@ -83,8 +83,9 @@ not undo the others.
 4,000 characters each), so send batches of about 50 to keep the answer readable. An all-or-nothing
 error does not say which row failed: split the batch to find it.
 
-**No bulk tool exists** for `update-news-post`, `update-group`, `create-membership-subscription`,
-`cancel-membership-subscription`, `create-business-opportunity` or `update-business-opportunity`.
+**No bulk tool exists** for `update-news-post`, `update-group`, `create-membership`,
+`cancel-membership`, `terminate-membership`, `renew-membership`, `create-opportunity` or
+`renew-opportunity`.
 Many records means one call each: say what the loop will cost, agree a batch size with the admin,
 and pace it under the rate limit.
 
@@ -115,7 +116,7 @@ heavier. Leave it off unless the question needs custom fields.
 **List rows are the record.** `list-users`, `list-organizations` and most other list tools already
 return the fields a report needs. Do not follow a list with a `get-*` per row: call `get-*` only for a
 field the list does not return. The same goes for per-member loops such as
-`list-membership-subscriptions` with one `user_id` at a time: page the network-wide list once and
+`list-memberships` with one `user_id` at a time: page the network-wide list once and
 match on ids.
 
 **Done outside the tools:** no server-side filter or aggregation on free-text custom fields · field-level data-access
@@ -291,20 +292,32 @@ leads which group cannot be read from `list-admins`.
 
 ## Memberships, donations, mentoring — good read, good core write
 
-- **Memberships:** subscriptions (create, cancel, renew), types, payment options.
+- **Memberships:** members' memberships (add, update the end date or notes, cancel, renew, end
+  today), manual payments (record and list), membership types with their payment options (create,
+  update, publish, unpublish), each type's automatic emails and the permissions it grants, the
+  community's membership emails, settings, form questions and standard fields, add-ons, donation
+  campaigns at checkout, and XLSX exports.
 - **Donations:** campaigns (create, update, duplicate), funds, orders, gifts, receipts. Worth
   knowing the model — a **fund** is where the money goes; a **campaign** is what donors give
   through. Multiple campaigns can point at one fund, and how many can run live at once depends on
   the customer's Donations tier.
-- **Mentoring:** programs (create, update, duplicate), mentor and mentee profiles, relationships,
-  customizable attributes. Program types are `User Match` and `Admin Match`, and **a program's
-  type cannot be changed after creation** — settle it before creating.
+- **Mentoring:** programs (list, create, update, duplicate; one list covers the community's and its
+  groups' programs), the members who can be enrolled (`list-mentoring-program-eligible-users`),
+  mentor and mentee profiles (enrol, update answers, accept, pause, end; decline a mentor),
+  relationships (create one, create up to 500 with `bulk-create-mentoring-program-relationships`,
+  accept, decline, end, reopen), sign-up questions (`list-mentoring-profile-questions`,
+  `create-mentoring-profile-question`, `update-mentoring-profile-question`) and the program's
+  automatic emails (`list-mentoring-program-emails`, `update-mentoring-program-email`,
+  `bulk-update-mentoring-program-emails`). Every tool after the program list takes the program's id
+  as `id`. Matching modes are `user_selected` and `admin_assigned`, and **a program's matching mode
+  and group cannot be changed after creation** — settle them before creating.
 
 **Done outside the tools:** no translation infrastructure for mentoring programs at all (plain text columns, not
-translatable through any channel) · no payment or refund processing · `list-membership-types` has
-no subscriber count (count with `list-membership-subscriptions` and `pagination.total`) · donation
-campaigns carry no start or end dates · `update-mentoring-relationship` fails on an Admin Match
-relationship that is still pending: accept or end it in the back office.
+translatable through any channel) · no payment or refund processing · deleting a membership or a
+membership type, the offline payment document, add-on pictures and the checkout donations headline
+are set in the back office · donation campaigns carry no start or end dates · a relationship that
+reads pending in an `admin_assigned` program is handled in the back office · declining a mentee's
+application is done in the back office (mentors have `decline-mentoring-program-mentor`).
 
 **Points to know:**
 
@@ -312,63 +325,96 @@ relationship that is still pending: accept or end it in the back office.
   without it, then add it with `update-donation-order` · the "in memory of" flag is not kept on
   create or update; `dedication_title` is · `duplicate-donation-campaign` makes a draft copy
   (description, image, categories, funds) whose web address comes from the title, so rename it.
-- **Memberships:** `renew-membership-subscription` changes the same subscription: `expires_at`
-  moves one period on, `number_of_admin_renewals` goes up by one, `notes` is replaced (or cleared
-  when none is sent) and `canceled_at` is cleared; no charge, receipt or transaction is made ·
-  `cancel-membership-subscription` answers with an empty body: read the subscription again to show
-  the result · `create-membership-type` also creates a default payment option.
-- **Mentoring:** in an Admin Match program, relationships are created `accepted` (a `pending` one is
-  refused) · on mentor and mentee profiles, a select custom field is written as a list keyed by the
-  field's generated `name`; a plain text value is accepted but not saved ·
-  `create-mentoring-customizable-attribute` with a Text type needs `text_size` · `manager_ids`
-  takes admin ids · `duplicate-mentoring-program` copies the mode, labels and custom fields (as a
-  draft named "Copy of …"), not the profiles or matches.
+- **Memberships:** `cancel-membership` stops the renewal and the member keeps access until
+  `expires_at`; `terminate-membership` ends it today and keeps the record; `update-membership` moves
+  `expires_at` (after today) or changes `notes`, with no email · `renew-membership` adds one period
+  counted from the current `expires_at` (not today), clears a cancellation, keeps `notes` unless
+  sent, and is refused for lifelong memberships and for ones bought with automatic renewal; always
+  send an `Idempotency-Key` · cancel, terminate and renew email the member unless
+  `suppress_notifications` is true; `create-membership` emails only with `send_confirmation_email`
+  true · `create-membership` never renews by itself and, without `expires_at`, runs one period of its
+  payment option · `list-memberships` filters on `status` (`active`, `cancelled`, `expired`,
+  `retry`) and each row carries `price`, `currency`, `recurring` and `total_paid` · a new membership
+  type is a draft until `publish-membership-type`; `unpublish-membership-type` takes it off sale and
+  memberships already held run on · payment options live in `payment_options` on
+  `get-membership-type` / `update-membership-type` (an option is never deleted: `is_active` false).
+- **Mentoring:** mentor and mentee ids are profile ids (the `id` of a profile row), never user ids ·
+  writes email members by default; `suppress_notifications: true` skips it, and a past
+  `created_at` (an import) sends no email · a relationship is created `accepted` unless `pending` is
+  sent, which only a `user_selected` program accepts · profile answers are `custom_attributes`, one
+  entry per question id with the value field of its type; select answers are option labels ·
+  `create-mentoring-profile-question`: `text` needs `max_length`, select types need `options`, and a
+  new question stays off the form until `enabled: true` · `end-mentoring-program-mentor` /
+  `end-mentoring-program-mentee` also ends that person's matches and pending requests ·
+  `manager_ids` takes admin ids and replaces the whole list on update ·
+  `duplicate-mentoring-program` copies the mode, labels, questions, emails, managers and cover as a
+  draft ("Copy of …" or the `name` sent), not the profiles or matches.
+
+`list-mentoring-programs`, `list-mentoring-program-mentors`, `list-mentoring-program-mentees` and
+`list-mentoring-program-relationships` page with `limit` and `offset`.
 
 `list-donation-orders` takes `campaign_ids` as a list of ids, and
 `list-donation-gifts` filters by `fund_ids`, which gives fund totals directly.
-`create-donation-order` needs the donor's `user_id`, and a member must have activated their
-account before becoming a mentor.
+`create-donation-order` needs the donor's `user_id`. A member must have an active, activated
+account (and the mentoring right, when the community uses roles) to be enrolled as a mentor or
+mentee: `list-mentoring-program-eligible-users` lists exactly those members.
 
 ## Opportunities, projects and organizations — good read, member-owned content
 
-Opportunities (`list-business-opportunities`, jobs and other offers — **no filters beyond pagination**), Projects
-(`ventures` in the tools), and the organization directory (`list-organizations`, by far the
-richest filter surface in the toolset, including SIREN/SIRET/NAF for European reconciliation).
+Opportunities: `get-opportunity-report` (totals: open, expired, pending, rejected, by poster type)
+in one call; `search-opportunities` with the back-office filters (`expiry` open/expired, `status`,
+`creator_type`, `search`, categories, industries, groups, location; `limit` and `offset`, offset a
+multiple of limit and at most 9,900); `list-opportunities` for a full walk or changes since a date
+(`updated_after`; `page_size` up to 100 and the `after` cursor); `get-opportunity`;
+`list-opportunity-categories`, `get-opportunity-settings`, the opportunity custom fields
+(`list-opportunity-custom-attributes`, `get-opportunity-custom-attribute`,
+`create-opportunity-custom-attribute`, `add-opportunity-custom-attribute-category`) and XLSX exports
+(`create-opportunity-export`, `get-opportunity-export`, `list-opportunity-exports`,
+`cancel-opportunity-export`). Every opportunity tool needs the right to manage opportunities, even
+to read, and the Opportunities module (`forbidden_entitlement` otherwise). Drafts are never
+returned. Projects (`ventures` in the tools), and the organization directory (`list-organizations`,
+by far the richest filter surface in the toolset, including SIREN/SIRET/NAF for European
+reconciliation).
 
-**Data-quality realities:** `company_name` on an opportunity is **free text** and `company_id`
+**Data-quality realities:** `company_name` on an opportunity is **free text** and `organization_id`
 is **usually null** — the board is not linked to the organization directory. And opportunities with
 `expires_at` in the past keep `status: "approved"`, so expired listings stay visible.
 
-Opportunities are typically **member-created**, so editing one is intervening in someone's content.
+Opportunities are typically **member-created**, so acting on one is intervening in someone's content.
 Send SIRET, SIREN and NAF codes as text, not numbers; `update-organization` also works by
 `external_id`. `list-organizations` filters on `external_id` (up to 100 values a call), so a
 directory sync looks up existing records by your own references and writes them with
-`bulk-create-or-update-organizations`, with no `get-organization` per record. The opportunities
-board has no filter: read it once per sync and match on `external_provider_ref` or title and
-company, never rescan it before each create. See `careers-and-opportunities`.
+`bulk-create-or-update-organizations`, with no `get-organization` per record. A job-feed sync reads
+the board once with `list-opportunities`, matches on title and company, and never rescans it before
+each create. See `careers-and-opportunities`.
 
 **Points to know:** `update-organization` sets the organization's `status` back to draft unless
-`status` is sent again; `bulk-create-or-update-organizations` keeps it · `create-business-opportunity`
-needs `currency` even with no salary, and a `company_name` matching a directory organization does
-not link it (send `company_id`) · `kind` is free text: reuse a kind already on the board · project
-team members (`create-venture-team-member`) are confirmed with `status: accepted`; `approved` is
-refused, and the default is `pending`.
+`status` is sent again; `bulk-create-or-update-organizations` keeps it · `create-opportunity` needs
+`title`, `content` (HTML) and `category_id`; it publishes at once and notifies members unless
+`suppress_notifications: true`; `organization_id` names the company and wins over `company_name`;
+send an `Idempotency-Key` · editing, closing (rejecting) and approving a listing are done in the
+back office; `renew-opportunity` renews an expired one (not a feed-imported one) and brings it back
+to the top of the board · project team members (`create-venture-team-member`) are confirmed with
+`status: accepted`; `approved` is refused, and the default is `pending`.
 
 ## Finance — read, plus outside Hivebrite logging
 
 `list-receipts` is the only cross-module view of money — **`filter[product_type]`** takes `event` |
 `membership` | `donation`, with both `total_incl_tax` and `total_excl_tax`.
-`create-manual-transaction` logs cash/cheque against a membership subscription (**`currency_id` is an
-id** — resolve via `list-currencies`). `list-payment-accounts` shows the gateway routing. Receipts carry no currency.
+`create-membership-manual-transaction` logs cash/cheque on a membership (membership `id`, `amount` as
+a decimal string, `currency` the membership's own ISO code, `payment_method_type`; an
+`Idempotency-Key`), and `list-membership-manual-transactions` reads them back.
+`list-payment-accounts` shows the gateway routing. Receipts carry no currency.
 
 `update-receipt` sets `payment_status`, so an offline payment can be marked as paid. It cannot set
 `external_id` back to empty once filled (text only).
 
-**Receipts cover online checkout and back-office donations.** Donations, subscriptions and manual
+**Receipts cover online checkout and back-office donations.** Donations, memberships and manual
 transactions recorded through the assistant have no receipt, so a revenue total for those streams
-comes from the module itself (`list-donation-orders`, `list-membership-subscriptions`).
-`update-manual-transaction` sets the amount to 0 when `price` is left out: always resend `price`,
-`currency_id` and the method. No tool reads a manual transaction back, so keep the create answer.
+comes from the module itself (`list-donation-orders`, and `list-memberships`, whose rows carry each
+membership's price and amount paid). `update-manual-transaction` (`currency_id` is an id from `list-currencies`) sets the
+amount to 0 when `price` is left out: always resend `price`, `currency_id` and the method, then
+check it in `list-membership-manual-transactions`.
 
 **Done outside the tools:** no charging, no refunding, no payment retries. Money movement is back office plus gateway.
 Failed recurring donations do **not** auto-retry.
@@ -385,6 +431,8 @@ empty result that looks like a finding.
 
 `list-customizable-attributes` spans **17 entity types** via `customized_type`; for `ne_event`,
 `ne_ticket`, `bizopp` and `bizopp_kind_config`, pass `customizable_id` to get one record's attributes.
+For opportunity custom fields, `list-opportunity-custom-attributes` gives each field with the
+categories whose form shows it.
 Without it the call is not refused but returns every event's (or ticket's) questions network-wide,
 and with no filter at all it returns every type at once. Custom fields carry generated API names
 (`_1a2b3c4d__Member_type` style), named in an advanced search in three parts, `customizable_attributes.<type>.<name>`
@@ -489,7 +537,6 @@ The tool descriptions are mostly excellent, but these are wrong or incomplete.
 |---|---|---|
 | `list-group-memberships` | Returns `{group_ids[], user_ids[]}` | Returns per-row objects with **singular** `group_id` / `user_id`, plus `joined_at`, `notifications`, `status`. For one group, `list-group-members` is simpler |
 | `send-emailing-campaign` | Says user lists are created in the back office only | `create-user-list` creates them, and `add-user-list-users` fills a static one |
-| `list-membership-subscriptions` | "Returns user, membership_type, payment_option" | Returns **ids** (`user_id`, `membership_type_id`, `payment_option_id`), not embedded objects. Join for names. Also returns undocumented `created_by_admin`, `number_of_admin_renewals`, `number_of_user_renewals`, `manual_transactions_ids` |
 | `list-users` `advanced_search_query` | "URL-encoded JSON string"; custom fields as `customizable_attributes.<name>` | Send it as **plain JSON** (the connector encodes it); an encoded query is refused. Custom fields need three parts, `customizable_attributes.<type>.<name>`: the two-part form is dropped and returns everyone |
 | `list-users` `full_profile` | Caps `per_page` at 30 | `per_page` is capped at 25 on every tool, with or without `full_profile`; a larger page is refused |
 | `update-donation-order` `periodicity` | Enum omits a no-recurrence value | Live data returns `"none"` for one-off gifts |

@@ -436,7 +436,8 @@ A useful post-event pass:
    over the email addresses so the admin can send, or continue into Phase 10.
 4. **Set the check-in on what attendees did after** (in 30 days): registered for another event
    (`list-event-attendees` / `list-event-rsvps` with `member_id`), joined a group (`joined_at` in
-   `list-user-groups`), renewed (`list-membership-subscriptions`) or gave (`list-donation-orders`),
+   `list-user-groups`), renewed (`list-memberships` with `updated_after` the event date, then a later `expires_at` on
+   the row) or gave (`list-donation-orders`),
    whichever matches the Phase 1 outcome. Give the admin a short note with the attendee list's
    source and the date, so the check measures the same people.
 5. If the admin wants a spreadsheet, `create-event-export` with the kind (`registrations`,

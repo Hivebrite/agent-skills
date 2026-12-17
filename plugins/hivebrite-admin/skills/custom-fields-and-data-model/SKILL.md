@@ -73,7 +73,9 @@ Custom fields are not a member-only concept. This tool spans **17 entity types**
 `education`, `experience`, `memberships_topic`, `memberships_user`, `mentoring_program_mentee`,
 `mentoring_program_mentor`, `topic_approval`, `ventures_venture`, `bizopp`, `bizopp_kind_config`.
 In product terms: `ne_event` and `ne_ticket` are events and tickets, `ventures_venture` is
-projects, `bizopp` and `bizopp_kind_config` are opportunities.
+projects, `bizopp` and `bizopp_kind_config` are opportunities. For opportunities,
+`list-opportunity-custom-attributes` is the richer read: each field with the categories whose
+posting form shows it, and the id a listing's answer uses (see `careers-and-opportunities`).
 
 Returns id, `name`, `display_name`, `type` (`CustomizableAttribute::Text` / `Number` / `Date` /
 `Boolean` / `Select` / `DoubleSelect`), `customizable_type`, `options`, `multi`, `visibility`
@@ -91,15 +93,18 @@ Returns id, `name`, `display_name`, `type` (`CustomizableAttribute::Text` / `Num
 **Creation is per-entity, not generic.** There is no single "create custom attribute" tool — use the
 matching one: `create-user-customizable-attribute`, `create-event-customizable-attribute`,
 `create-education-customizable-attribute`, `create-experience-customizable-attribute`,
-`create-mentoring-customizable-attribute`, `create-donation-campaign-customizable-attribute`. Linking
-also has its own tools (`link-donation-campaign-customizable-attribute`). The experience tools
+`create-donation-campaign-customizable-attribute`. Linking also has its own tools
+(`link-donation-campaign-customizable-attribute`). Mentoring forms are per program: their questions
+are read, created and changed with `list-mentoring-profile-questions`,
+`create-mentoring-profile-question` and `update-mentoring-profile-question` on the program's id (a
+new question stays off the form until `enabled` is true; see `mentoring-programs`). The experience tools
 (`create-experience-customizable-attribute`, `update-experience-customizable-attribute`) are not
 listed on every connection: when the connection does not list them, experience custom fields are
 created and changed in the back office. Before creating, show
 the name, type, options, visibility and whether it is required, and create only after a yes: a new
 field stays until removed in the back office. Before changing an existing field (the
-`update-*-customizable-attribute` tools), keep its current definition, from
-`list-customizable-attributes`, as the backup and show old → new. Event fields are the
+`update-*-customizable-attribute` tools, or `update-mentoring-profile-question`), keep its current
+definition, from `list-customizable-attributes` (or `list-mentoring-profile-questions`), as the backup and show old → new. Event fields are the
 exception: `create-event-customizable-attribute` adds a registration **question** to one event (its
 `id`, a `label` and an `answer_type`), linked to tickets or add-ons by the question's own `ticket_ids`
 / `addon_ids`, and read back with `list-event-questions`.

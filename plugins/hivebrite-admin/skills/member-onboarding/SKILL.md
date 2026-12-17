@@ -90,9 +90,9 @@ an import.
 Members who paid to join in the last N days (the admin picks N, for example 30) and never came in.
 
 1. **Who paid:** `list-receipts` with `filter[product_type]: membership` and `created_since` N days
-   ago gives the payer's `user_id` and the payment date (`created_at`). Subscriptions recorded by
-   an admin may have no receipt: add `list-membership-subscriptions` rows from the same window
-   (`updated_since`, keeping rows whose `created_at` is in it).
+   ago gives the payer's `user_id` and the payment date (`created_at`). Memberships added by
+   an admin may have no receipt: add `list-memberships` rows from the same window
+   (`updated_after`, keeping rows whose `created_at` is in it; `added_by_admin` marks them).
 2. **Who never signed in:** `list-users` with the advanced search `last_seen_at` `is_empty`
    (add `confirmed_at` `is_empty` or `is_not_empty` to split never-activated from activated), and
    match on those `user_id`s locally. Before contacting anyone, check `sign_in_count` in `get-user`:

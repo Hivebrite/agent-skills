@@ -166,7 +166,7 @@ strings:
 
 | Tool | Notes |
 |---|---|
-| `list-sub-networks` | Clusters. Returns `id` + `title` only. Required on member creation. |
+| `list-clusters` | Clusters. Returns `id`, `name`, whether it is the default cluster and its member counts; `get-cluster` reads one, `create-cluster` and `update-cluster` add and rename one. Required on member creation. |
 | `list-industries` | Used on profiles, organizations, opportunities |
 | `list-job-functions` | Used on experiences |
 | `list-field-of-studies` | Used on educations. One list **shared by every Hivebrite community**, returned whole in one answer (thousands of entries, too large for a session). Pass a field of study by name with `field_of_study_name` instead. `create-field-of-study` adds to that shared list, so the entry appears in every community: create one only when the admin confirms it is missing and the name is right |

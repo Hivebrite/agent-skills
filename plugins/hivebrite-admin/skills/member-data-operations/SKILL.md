@@ -70,7 +70,7 @@ Work through this before writing anything. Most failed imports fail on items 1�
    (`custom-fields-and-data-model`). Mapping them now is what lets the community measure those
    goals later.
 
-1. **Clusters** (`sub_network`). `list-sub-networks` — every new member needs at least one, and the
+1. **Clusters** (`sub_network`). `list-clusters` — every new member needs at least one, and the
    ids must exist. Map the spreadsheet's class year / chapter / cohort column onto real ids and
    **show the admin the mapping** before running. A wrong cluster on 500 members takes a second
    500-row update to correct.

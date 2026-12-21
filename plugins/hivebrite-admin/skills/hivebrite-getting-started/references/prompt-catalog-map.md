@@ -28,7 +28,7 @@ These cover needs that come from the tools themselves rather than from a prompt 
 
 | Skill | Why it exists |
 |---|---|
-| `hivebrite-getting-started` | A starting point: which connector and tool fit a goal, across 401 admin tools (144 on the User MCP), for admins new to AI assistants. |
+| `hivebrite-getting-started` | A starting point: which connector and tool fit a goal, across 401 admin tools (148 on the User MCP), for admins new to AI assistants. |
 | `member-segmentation` | The `advanced_search_query` grammar behind most member questions, and the correct way to count activated members. |
 | `member-recognition` | Draws on categories 1 and 3 and spans both connectors: find with Admin, thank with User. |
 | `content-and-translation` | Multilingual content: translating news, events and pages in place, and checking coverage, where a missing language shows the default one. |

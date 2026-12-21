@@ -240,10 +240,15 @@ only for the people the admin named, show each one and the count, save their ids
 can be added back with `add-group-members`, with `send_confirmation_email: false` to skip the
 welcome email), and send it after an explicit yes. **Prospects** (people the group wants to reach) are read with `list-group-prospects` and added
 with `add-group-prospects`, which notifies no one; a current member in the list refuses the whole
-call (422 `user_already_member`), so take members out first with `list-group-members`. **Requests to join a private group are reviewed
-in the back office** by the group's admins: prospects are not requests, and `list-approvals` is the
-community sign-up queue. When an admin asks to "approve the pending group
-requests", say this first and offer to list the group's members or prospects instead.
+call (422 `user_already_member`), so take members out first with `list-group-members`. **Requests to join a group** are
+read with `list-group-join-requests` (one group; pending by default, `pagination.total` is the count)
+and decided one at a time with `approve-group-join-request`, `reject-group-join-request` or
+`archive-group-join-request` (set aside, final). Prospects are not requests, and `list-approvals` is
+the community sign-up queue. Show each request (who, when, their message or answers) and act on the
+admin's yes for that one; ask whether the applicant should be emailed (`send_email`: `none` by
+default, `default` or `custom`). A request that carries `community_join_request_id` comes from
+someone who is not a member yet: approve or link their request to join the community first
+(`member-onboarding`), then decide the group request.
 
 **Use `add-group-members`, not `create-group-follower`.** The follower tool is the old name for
 adding a member: it makes the person a **full member**, even in a group that asks for a join request

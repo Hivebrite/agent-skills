@@ -7,7 +7,7 @@ metadata:
 
 # Getting started with the Hivebrite MCP
 
-The Hivebrite Admin MCP exposes **401 tools** across every back-office module (the User MCP 144). That
+The Hivebrite Admin MCP exposes **401 tools** across every back-office module (the User MCP 148). That
 breadth is the point, but it also means picking the wrong tool is the most common way a good
 request produces a bad answer. This skill is the map.
 
@@ -97,7 +97,7 @@ technical one, and **always answer with the product name**:
 |---|---|
 | **Members** | `user`, `user_id`, `list-users` |
 | **Community** | `network`, `network_id` |
-| **Clusters** | `sub_network`, `sub_network_ids`, `list-sub-networks` |
+| **Clusters** | `sub_network`, `sub_network_ids`, `list-clusters` |
 | **Groups** (some communities rename them Chapters, Hubs, Cohorts…) | `topic`, `topic_id`, the `*-group-*` tools |
 | **Opportunities** (jobs, internships, volunteering…) | `opportunity`, `business_opportunity`, `job`, `list-opportunities`, `search-opportunities` |
 | **Projects** | `venture`, `list-projects`, `create-project-team-member` |
@@ -183,7 +183,7 @@ MCP instead, under the admin's own member account:
    others). Take the current time from `server_time` in `get-mcp-context` and send it as
    `published_at`; leave `created_at` and `feedable_at` out so Hivebrite stamps them. A backdated
    post or comment appears in the past, out of order, as if it had been written then.
-4. **What has no admin route:** reactions, votes, bookmarks, following a group or a forum thread, and stories.
+4. **What has no admin route:** reactions, votes, bookmarks, following a member, a group or a forum thread, and stories.
    For these, say so and list exactly what to click in the community.
 
 Never guess the member id, and never use another member's id for the admin's own action.
@@ -338,9 +338,6 @@ What comes up most:
     creates an automatic welcome message or any other automation. (On the User MCP, a reply to a
     member's story, `comment-on-story`, reaches its author as a direct message.) Draft the text
     for the admin to send from the community, or set the automation up in the back office.
-  - **Group join requests.** Requests to join a private group cannot be read or answered here
-    (`list-approvals` is the community sign-up queue, not group requests). Review them in the back
-    office or in the group.
   - **Removing a member from a group.** No tool does it; adding is possible (`group-management`).
     Remove them in the back office.
   - **A read-only connection.** There is no read-only access level. The assistant writes only when

@@ -36,16 +36,20 @@ rule 1).
 
 ## Leak 1 — The approval queue
 
-`list-approvals` with **`filter`**: `pending` | `approved` | `rejected` | `joined` | `linked` |
-`open_signup` | `manual_archived`. Returns id, email, firstname, lastname — thin, so use
-`get-approval` for detail on anything you will act on.
+`list-approvals` lists the **pending** requests by default; **`status`** (`pending` | `approved` |
+`rejected` | `joined` | `linked` | `open_signup` | `manual_archived`, several allowed) lists others.
+Page with `page_size` and the `after` cursor. Each row is the full request (profile fields,
+`cluster_ids`, custom answers), so `get-approval` is rarely needed.
 
 **This is the only blocking queue in the toolset.** Someone is waiting, and every day costs
 enthusiasm. Report it first in any onboarding review, and **put the oldest first**: a request
 waiting for a week needs attention before five from this morning.
 
 Act with `approve-approval` / `reject-approval`, and `link-approval` where the request should attach to
-an existing member record rather than create a new one.
+an existing member record rather than create a new one. `archive-approval` sets a request aside
+without a decision, for good. No email goes out unless the admin picks one (`send_email`: `default`
+or `custom`): ask. For someone approved who never activated (`status: approved`),
+`resend-approval-email` sends the approval email again; every call sends one.
 
 **Never batch-approve on your own judgement.** Present each request with who it is and how long they
 have waited, then take the admin's decision **one at a time**, acting only on an explicit yes for

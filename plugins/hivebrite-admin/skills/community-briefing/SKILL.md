@@ -48,7 +48,7 @@ Skip any section the user did not ask for — a briefing nobody reads is pure co
 | Discussions needing a reply | `list-forum-discussions` | `created_at_after` 14 days ago, `sort_by: created_at`, `sort_order: asc` (oldest first), `limit: 5` and page with `offset` (each row carries the full discussion text). Each row carries `comments_count`: the ones at `0` have no answer at all. For those with **3+ comments**, read the comments (`list-content-comments`, `parent_type: "forum_discussion"`) and check the authors against `list-admins`: no admin among them means the members are talking and nobody official has answered. Rank by how long they have waited; draft replies for the top 3 (Step 4). |
 | New members | `list-users` | `advanced_search_query` with `created_at` `is_in_last_n_days`, `per_page: 1`, and read `pagination.total` for the count. For the previous window, run it again with `created_at` `is_between` the two dates (for example `["2026-10-25", "2026-11-01"]`) and compare. |
 | Upcoming events | `list-events` | `starts_after` now, `starts_before` the end of the window, `status: "published"`, `limit: 3` (each row is large). |
-| Pending approvals | `list-approvals` | `filter: "pending"`, `per_page: 25`. This is the highest-value section: it is the only one that is genuinely blocking. These are requests to join the community; requests to join a private group are reviewed in the back office, so say they are not covered. |
+| Pending approvals | `list-approvals` | Pending requests by default, `page_size: 25` (each row is the full request). This is the highest-value section: it is the only one that is genuinely blocking. These are requests to join the community. Requests to join a group are listed per group (`list-group-join-requests`, with `pagination.total` as the pending count): check them for the groups the admin names, and say the others were not read. |
 | News published | `list-news` | `published_at_after` the window start, `sort_by: popularity`, `limit: 3` for the top articles (each row carries several signed cover links). For the count, `limit: 1` and read `pagination.total`. |
 | Email campaigns sent | `list-emailing-campaigns` | Always `excluded_fields: ["content", "recipient_ids"]`. The list is oldest first: read `pagination.total_pages` and ask for the last page, then keep the campaigns whose `sent_date` falls in the window (null is a draft). |
 | Bounced emails | `list-email-deliveries` | `status: bounced`, `start_date` and `end_date` around the window, `per_page: 25`. There is no total and `has_next_page` can say false on a full page, so read the next page until one comes back empty. Group the bounces by subject: they show which addresses need updating. |
@@ -178,7 +178,8 @@ Step 3 rule 1.
   available on their community), post it through the Admin MCP under their own member account, as
   `hivebrite-getting-started` Step 2 describes.
 - **Recognize the risers** — hand off to the `member-recognition` skill.
-- **Clear the approvals queue** — `approve-approval` / `reject-approval`, one at a time, with the
+- **Clear the approvals queue** — `approve-approval` / `reject-approval` (or
+  `approve-group-join-request` / `reject-group-join-request` for a group), one at a time, with the
   admin's explicit decision on each. Never batch-approve on your own judgement.
 
 ## Recurring briefings

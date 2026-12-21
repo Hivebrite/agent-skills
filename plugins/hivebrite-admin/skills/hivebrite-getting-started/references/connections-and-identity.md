@@ -56,7 +56,7 @@ member post goes through: what the member sees, the notifications they receive.
 
 Engagement exists **only** on the User MCP, acting as the person signed in: `react-to-content`,
 `remove-reaction`, `create-poll`, `vote-poll`, `create-story`, `comment-on-story`,
-`create-bookmark`, `follow-forum-discussion`, `reply-to-admin-event`, `join-admin-event-waitlist`,
+`create-bookmark`, `follow-forum-discussion`, `follow-member`, `reply-to-admin-event`, `join-admin-event-waitlist`,
 `join-group`, `request-to-join-group`, `create-user-event`. Their nearest Admin MCP relatives act
 on **someone else's** behalf and are not substitutes: `create-event-rsvp` and
 `bulk-create-event-rsvps` register a member, `add-group-members` places members in a group,

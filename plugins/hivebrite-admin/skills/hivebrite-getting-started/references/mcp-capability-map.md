@@ -1,6 +1,6 @@
 # MCP capability map — what each module covers
 
-The connectors cover most of the back office: 401 tools on the Admin MCP and 144 on the User MCP,
+The connectors cover most of the back office: 401 tools on the Admin MCP and 148 on the User MCP,
 reading and writing across every module. Some tasks stay in the back office, and knowing which ones
 before planning a workflow means nothing stops halfway.
 
@@ -134,8 +134,9 @@ export, not in a walk through `list-users`.
 1,000, the group's welcome email on by default) and `bulk-update-group-members` (up to 10,000, add
 or remove) change it, and `list-network-group-members` reads every group's roster in one paged
 list (filter `group_ids[]`, `status[]`, `updated_after`) · `add-group-prospects` adds prospects ·
-no tool reads or answers requests to join a private group (`list-approvals` is the community
-sign-up queue). See `group-management`.
+`list-group-join-requests` reads one group's requests to join, decided with
+`approve-group-join-request`, `reject-group-join-request` or `archive-group-join-request`
+(`list-approvals` is the community sign-up queue). See `group-management`.
 
 **Journeys** (guided step-by-step paths): `list-journeys` gives each journey with
 `started_count`, `completed_count` and its steps, and `list-journey-progresses` who started or
@@ -335,7 +336,7 @@ What stays with the community's admins, whatever the group rights:
 
 | Area | Tools |
 |---|---|
-| Community settings, clusters | `get-network-settings`, `list-sub-networks` |
+| Community settings, clusters | `get-network-settings`, `list-clusters`, `get-cluster`, `create-cluster`, `update-cluster` |
 | Roles, the admin roster | `list-roles`, `list-admins`, `get-admin`, `create-admin` |
 | The audit log | `list-audit-logs` |
 | The member directory and member search, sign-up approvals | `list-users`, `search-users`, `find-user`, `list-approvals` |
@@ -554,12 +555,12 @@ email in `list-admins` and read the type there.
 
 ## The User MCP — member actions
 
-What a member can do for themselves: post, comment, react, vote, RSVP, join groups, bookmark.
+What a member can do for themselves: post, comment, react, vote, RSVP, join groups, follow members, bookmark.
 
 **Who acts:** the User MCP is also the admin's surface for everything they do **as themselves**
 in the community. Engagement exists only here (`react-to-content`, `remove-reaction`,
 `create-poll`, `vote-poll`, `create-story`, `comment-on-story`, `create-bookmark`,
-`follow-forum-discussion`, `reply-to-admin-event`, `join-admin-event-waitlist`, `join-group`,
+`follow-forum-discussion`, `follow-member`, `reply-to-admin-event`, `join-admin-event-waitlist`, `join-group`,
 `request-to-join-group`, `create-user-event`). The Admin MCP's nearest tools act for **someone
 else**: `create-event-rsvp` and `bulk-create-event-rsvps` register a member,
 `add-group-members` places members in a group, `create-poll-on-behalf` creates a poll for a member.

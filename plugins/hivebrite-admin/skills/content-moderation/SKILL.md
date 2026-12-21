@@ -24,7 +24,8 @@ discussions, groups (`topic` in the tools), projects (`project`), opportunities 
 | **Delete a forum discussion** | Back office |
 | Edit a post's content or publication date | ✅ `update-post` |
 | **Unpublish a post** | Back office |
-| Approve or reject a request | ✅ `approve-approval` / `reject-approval` |
+| Approve, reject or archive a request to join the community | ✅ `approve-approval` / `reject-approval` / `archive-approval` |
+| Approve, reject or archive a request to join a group | ✅ `approve-group-join-request` / `reject-group-join-request` / `archive-group-join-request` |
 | See who did what | ✅ `list-audit-logs` (Audit log add-on) |
 | Review reported content | Back office |
 | Reply, comment, start a discussion or react **as yourself** | ✅ User MCP `create-comment`, `create-forum-discussion`, `react-to-content` — not the Admin MCP |
@@ -182,13 +183,20 @@ posted reply stays until removed in the back office.
 
 ## Play 4 — The approval queue
 
-`list-approvals` with `filter` (`pending`, `approved`, `rejected`, `joined`, `linked`, `open_signup`,
-`manual_archived`), then `get-approval`, `approve-approval`, `reject-approval`, `link-approval`.
+`list-approvals` lists the pending requests by default; `status` (`pending`, `approved`, `rejected`,
+`joined`, `linked`, `open_signup`, `manual_archived`, several allowed) lists others, and `search`
+narrows by name or email. It pages with a cursor: `page_size`, then pass `pagination.end_cursor` as
+`after` while `pagination.has_next_page` is true. Each row is the full request, so `get-approval` is
+rarely needed. Act with `approve-approval`, `reject-approval`, `link-approval` (attach the request to
+a member who already exists) or `archive-approval` (set it aside without a decision, final).
 
 Approvals are **requests to join the community** (sign-ups waiting for an admin), not content.
-Requests to join a private group are reviewed in the back office, by the group's admins: they are
-not in this queue. **Oldest first, one at a time, on the admin's explicit decision.** Never batch.
-A decision is final once sent.
+Requests to join a group are a separate queue, per group: `list-group-join-requests` (group id from
+`list-groups`), then `approve-group-join-request`, `reject-group-join-request` or
+`archive-group-join-request`. A group request from someone who is not a member yet carries
+`community_join_request_id`: decide that request to join the community first. **Oldest first, one at
+a time, on the admin's explicit decision.** Never batch. A decision is final once sent, and no email
+goes out unless the admin chooses one (`send_email`: `default` or `custom`): ask which.
 
 See `member-onboarding` for the join-request workflow specifically.
 

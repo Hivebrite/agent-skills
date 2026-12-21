@@ -174,10 +174,14 @@ log, cross-reference the delete action to find who and from which surface.
 The approvals queue is the only governance surface that is **blocking**: members are waiting on it.
 Treat it as the highest-priority item in any briefing. It does not need the audit log add-on.
 
-- `list-approvals` — bounded `per_page`
-- `get-approval` — detail before deciding
+- `list-approvals` — pending by default, bounded `page_size`, cursor with `after`
+- `get-approval` — one request; each list row already holds the full request
 - `approve-approval` / `reject-approval`
-- `link-approval`
+- `link-approval` — attach the request to a member who already exists
+- `archive-approval` — set it aside without a decision (final)
+- `resend-approval-email` — an approved request whose person has not activated yet; every call sends an email
+- `list-group-join-requests` and `approve-group-join-request` / `reject-group-join-request` /
+  `archive-group-join-request` — the requests to join one group
 
 **Never batch-approve on your own judgement.** Present the queue with what each request is, who from,
 and how long it has been waiting, then take the admin's decision **one at a time**: name the request

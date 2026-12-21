@@ -12,7 +12,7 @@ even when one is also connected.
 
 ## What is actually available
 
-The User MCP exposes 144 tools for members, and what a member sees still depends on the network's
+The User MCP exposes 148 tools for members, and what a member sees still depends on the network's
 settings and their own permissions. The User MCP has no get-mcp-context tool (that one is admin-only).
 
 | Available | Tools |

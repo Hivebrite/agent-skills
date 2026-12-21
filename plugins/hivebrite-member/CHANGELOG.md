@@ -1,5 +1,10 @@
 # Changelog
 
+### 1.2.0
+
+- **Following members** (`engage-in-my-community`): follow or unfollow a member, and see who
+  follows a member and whom they follow. The assistant asks who you mean before following.
+
 ### 1.1.0
 
 - **Mentoring** (`engage-in-my-community`): see your mentoring requests and relationships in a

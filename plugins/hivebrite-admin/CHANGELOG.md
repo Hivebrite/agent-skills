@@ -1,5 +1,17 @@
 # Changelog
 
+### 1.4.0
+
+- **Approvals** (`content-moderation`, `member-onboarding`, `governance-and-audit`,
+  `community-briefing`): pending requests are listed by default and can be filtered by status or
+  searched. A request can be archived, and its email sent again. Approving or rejecting sends an
+  email only when the admin chooses the default or a custom message.
+- **Requests to join a group** (`group-management`, `content-moderation`, `community-briefing`):
+  the requests to join a group are listed, then approved, rejected or archived one at a time.
+- **Clusters** (`custom-fields-and-data-model`, `member-data-operations`): clusters are listed with
+  their member counts and whether each one is the default, read one at a time, created and
+  renamed.
+
 ### 1.3.0
 
 - **Projects** (`careers-and-opportunities`): projects are listed with filters (network or group

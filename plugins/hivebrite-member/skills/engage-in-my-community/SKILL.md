@@ -45,7 +45,7 @@ to the poster, and a member's own event notifies the members named in `targeted_
 
 ## Check what this network actually exposes
 
-**The User MCP exposes 144 tools**, the same list on every network. What a member
+**The User MCP exposes 148 tools**, the same list on every network. What a member
 can actually do still depends on the network's settings and their own permissions: stories can be
 switched off on a network (the tool then answers "not allowed to create stories"), and some members
 may not create events. Check before promising, and when a tool refuses, say why rather than
@@ -74,6 +74,8 @@ retrying. The User MCP has no get-mcp-context tool (that one is admin-only), so 
 | Start or join a project | `create-project`, `invite-project-team-member`, `accept-project-invitation`, `decline-project-invitation`, `leave-project-team` | A new project is visible at once and needs at least one location with `latitude` and `longitude`; the creator is not added to the team. An invitation emails the invited member, so confirm who and which role first |
 | Apply to an opportunity | `create-opportunity-application` | Only when `get-opportunity` says `can_apply`; one application per opportunity and it cannot be withdrawn, so confirm the message and resume first |
 | Clear notifications | `mark-notifications-read` | `all: true` cannot be reversed, so confirm first |
+| Follow a member | `follow-member`, `unfollow-member` | By `user_id` from `search-members`. The followed member is notified unless `suppress_notifications: true`: say so and confirm who first. Following again or unfollowing someone not followed changes nothing. Refused when the community does not let members follow each other |
+| See who follows whom | `list-member-followers`, `list-member-following` | The member's own id for their own lists; another member's lists follow the directory's rules (a private profile answers 403). `query` searches the list; page with `page_size` and `after` |
 | Save for later | `create-bookmark` | Private to the member, but there is no tool to remove a bookmark: the member unsaves it in the app |
 | Tidy connection suggestions | `dismiss-recommended-connection` | Private; removes a suggestion. Use only a member that `list-recommended-connections` returned (it answers 403 when the community does not use suggestions); the dismiss answers success either way |
 

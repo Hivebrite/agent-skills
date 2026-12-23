@@ -1,5 +1,16 @@
 # Changelog
 
+### 1.4.1
+
+- **Email campaigns** (`comms-and-campaigns`): a campaign can be filed under an email category from
+  the assistant, and image links read from the community are kept out of campaign content.
+- **Custom pages** (`content-and-translation`): `url` and `owner_id` to send, how to hide a page
+  from the menu, and how to keep an embedded frame at the right size.
+- **Group directories** (`group-management`): hide a member from one group's directory, the back
+  office settings for who it shows, a check for second accounts before adding someone, and where to read a
+  group's welcome email.
+- **Getting started**: the help center is checked before saying something cannot be done.
+
 ### 1.4.0
 
 - **Approvals** (`content-moderation`, `member-onboarding`, `governance-and-audit`,

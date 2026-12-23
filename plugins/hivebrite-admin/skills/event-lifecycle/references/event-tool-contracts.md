@@ -52,8 +52,8 @@ set to `false` comes back with:
 | `refund_policy_content` | the community's standard text | — |
 
 On `create-event`, `send_confirmation_email` and `send_cancellation_email` both default to `true`
-when left out. These are the event's own emails; the registration tools have their own switch, off by default (see
-"Registration" below).
+when left out. These are the event's own emails; the registration tools have their own switch, off
+by default (see "Registration" below).
 
 A `start_date` / `end_date` sent with no offset is read in `timezone`: `2027-07-12T12:00:00` with
 `Europe/Paris` comes back `2027-07-12T10:00:00Z`.
@@ -107,8 +107,7 @@ in UTC even when `timezone` is a local zone.
 
 ## update-event behaviours
 
-- `update-event` is a PATCH: only the fields you send change; everything else
-  stays.
+- `update-event` is a PATCH: only the fields you send change; everything else stays.
 - An `update-event` that does not send `feedable_at` keeps it.
 - **`attachments_ids_to_keep`:** a list of ids keeps exactly those attachments; leaving the field out
   keeps them all; `[]` removes every attachment. The ids are `attachments[].id` (numeric strings).
@@ -149,9 +148,9 @@ The full procedure lives in the `files-and-content-migration` skill.
   (`list-payment-accounts` total 0): detail `payment_account` "blank". With free tickets it
   publishes (`status: published`, `published_at` and `feedable_at` set to now).
 - **Return to draft without a warning:** `create-event-ticket` with a price on a published event,
-  when the community has no payment account, answers success with only the ticket; the event is back to `draft`,
-  `published_at` and `feedable_at` null. Making the ticket free does not republish it; `publish-event`
-  does.
+  when the community has no payment account, answers success with only the ticket; the event is back
+  to `draft`, `published_at` and `feedable_at` null. Making the ticket free does not republish it;
+  `publish-event` does.
 - `unpublish-event` returns it to `draft` with `feedable_at` null; its bookings and check-ins are kept
   (`get-event-report` unchanged).
 - Sending both `visible_on_index_page: false` and `visible_on_feed: false` on create reads back
@@ -163,18 +162,18 @@ The full procedure lives in the `files-and-content-migration` skill.
   ticketed event, tickets, an `external_registration` event's URL and button label, a Zoom-backed
   event's meeting id and connection. A cancelled event can never be published (422
   `event_publish_failed`, detail `cancelled`, message "This event cannot be published yet": the
-  refusal is final despite the wording). Idempotent: a second
-  call keeps the original date. **Can trigger member notifications**, and the call has no option to
-  suppress them.
+  refusal is final despite the wording). Idempotent: a second call keeps the original date. **Can
+  trigger member notifications**, and the call has no option to suppress them.
 - `unpublish-event` (`id`): back to draft, clears `published_at` and the pin on the index page.
   Registrations, bookings and payments are kept; nobody is notified; no money moves. Idempotent.
 - `published_at` on `create-event` / `update-event`: omit for a draft; a **future** value schedules
   publication; on update, `null` returns the event to a draft. It does not run the explicit check
   and is not the way to publish now.
-- `cancel-network-event` (`id`): irreversible; title gets a "Canceled - " prefix (American spelling); attendee lists
-  hidden; every active registration and booking moves to cancelled in the background; registrants
-  emailed unless the event's cancellation email is off (`send_cancellation_email: false`); nothing
-  refunded. A second call returns 422 `event_already_cancelled`.
+- `cancel-network-event` (`id`): irreversible; title gets a "Canceled - " prefix (American
+  spelling); attendee lists hidden; every active registration and booking moves to cancelled in the
+  background; registrants emailed unless the event's cancellation email is off
+  (`send_cancellation_email: false`); nothing refunded. A second call returns 422
+  `event_already_cancelled`.
 
 ## Registration: two mutually exclusive paths
 
@@ -196,23 +195,24 @@ notifies no admin), and the member's confirmation email: sent only with
 `send_confirmation_email: true` **and** the event's confirmation email on (default `false`).
 Idempotent per person. Attending is refused with 409 `event_full` or `registration_closed`, and the
 event must not have ended. To record attendance after the event, change the existing registration's
-`check_in_status` with `update-event-rsvp` (only a move to attending is gated on the deadline). `bulk-create-event-rsvps`: up to 500 member items (no guests), each with
-`on_behalf_of_user_id`, `state` and optional check-in status, `created_at` and
-`send_confirmation_email: true`; the switch can also be set once for the whole call. Items are
-processed one by one and **not rolled back**: it returns 207 whatever the mix, so read
-`created_count`, `updated_count`, `failed_count`, `results` and `errors` (at the failing item's
-index). Capacity and the deadline are checked item by item, so earlier items use up seats. A member
-already registered is updated, so a batch can be replayed.
+`check_in_status` with `update-event-rsvp` (only a move to attending is gated on the deadline).
+`bulk-create-event-rsvps`: up to 500 member items (no guests), each with `on_behalf_of_user_id`,
+`state` and optional check-in status, `created_at` and `send_confirmation_email: true`; the switch
+can also be set once for the whole call. Items are processed one by one and **not rolled back**: it
+returns 207 whatever the mix, so read `created_count`, `updated_count`, `failed_count`, `results`
+and `errors` (at the failing item's index). Capacity and the deadline are checked item by item, so
+earlier items use up seats. A member already registered is updated, so a batch can be replayed.
 
 **`create-event-booking`** — event `id`; required `items`: each `{ticket_id, quantity, attendees}`
 (one attendee per seat: `member_id` for a member, or `firstname` + `lastname` + `email` for a guest,
 which needs `allow_external_guests`). Buyer: `on_behalf_of_user_id` or `firstname` + `lastname` +
-`email`. Optional `addons` (`addon_id` + `quantity`), per-seat check-in status
-(`planned` | `show` | `no_show`), `note`, `company_name` (the organization, as text), `mobile_phone`, `custom_field_1/2/3`,
-`answers`. **Never takes payment:** priced tickets or add-ons need `complimentary: true` **or** a
-`payment` block (`method`: offline, bank_transfer, cheque, cash, external; `reference`; `paid_at`),
-not both. The confirmation email goes out only with `send_confirmation_email: true` and the event's
-confirmation email on (default `false`). Capacity, per-person caps and the deadline apply.
+`email`. Optional `addons` (`addon_id` + `quantity`), per-seat check-in status (`planned` | `show` |
+`no_show`), `note`, `company_name` (the organization, as text), `mobile_phone`,
+`custom_field_1/2/3`, `answers`. **Never takes payment:** priced tickets or add-ons need
+`complimentary: true` **or** a `payment` block (`method`: offline, bank_transfer, cheque, cash,
+external; `reference`; `paid_at`), not both. The confirmation email goes out only with
+`send_confirmation_email: true` and the event's confirmation email on (default `false`). Capacity,
+per-person caps and the deadline apply.
 
 `update-event-booking` (event `id` + `booking_id`): `payment_status` (`paid` | `not_paid` |
 `refunded`), `payment`, and corrections to the buyer's name / email. It records state only and

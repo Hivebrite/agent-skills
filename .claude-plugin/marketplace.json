@@ -27,7 +27,7 @@
       "name": "hivebrite-admin",
       "source": "./plugins/hivebrite-admin",
       "description": "Run your community conversationally through the Hivebrite Admin connector.",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "category": "productivity",
       "keywords": [
         "hivebrite",

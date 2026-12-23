@@ -29,10 +29,10 @@ readable after the virus scan. Documents come back byte for byte on every module
 - **Images** (covers, logos, uploads, embedded images) are re-encoded and served as compressed
   **WebP**: same dimensions, smaller and lossy. A 1600 px cover read back at about 140 KB from a
   245 KB JPEG, and at about 34 KB after a second copy — when copied from the WebP link.
-- **The original image is kept:** `original_url` on
-  news covers, event cover and logo, organization images, and forum discussion, post and comment
-  files; `download_url` on news attachments, news `uploads[]` (an embedded `<img>` names its entry
-  with `data-upload-id`) and Media center files. Copy from these to keep full quality.
+- **The original image is kept:** `original_url` on news covers, event cover and logo, organization
+  images, and forum discussion, post and comment files; `download_url` on news attachments, news
+  `uploads[]` (an embedded `<img>` names its entry with `data-upload-id`) and Media center files.
+  Copy from these to keep full quality.
 - **Documents** are served exactly as uploaded.
 - **Every link is signed.** File links last about a month; the `src` of an embedded image in a read
   lasts a couple of hours. Download promptly; never store a read link elsewhere.
@@ -49,12 +49,24 @@ readable after the virus scan. Documents come back byte for byte on every module
 
 ## Other behaviour
 
-- Moving a Media center file or folder: `parent_id` on `update-media-file` / `update-media-folder` (same library; a folder moves with its subtree).
-- `update-event`: `attachments_ids_to_keep` omitted or null keeps all, `[]` removes all, a list keeps only those (ids from `attachments[].id`).
-- A `blob_id` already attached, sent again as an event `logo`, is refused with a bare server error (500 rather than 422); the event is unchanged.
-- The original of an image (`original_url` on an event cover, `download_url` of a news `uploads[]` entry) keeps its format and dimensions but is re-encoded, not byte for byte. A PDF attachment comes back byte for byte.
-- A news embedded image: the create answer rewrites the `src` to a relative `/storage/<upload id>/download` link with `data-upload-id`; a read a few seconds later gives the signed WebP link. A news post with no cover reads `is_default: true`.
-- A news embedded `src` that is not a fresh upload key is saved as written, with no error and no `uploads[]` entry: a link to another site, a link read from another community, and a `/storage/<id>/download` link whose file belongs to another community. Such an `<img>` has no `data-upload-id` in the answer.
-- An upload POST built by hand (standard-library multipart, every field as a plain form value, file last) answers `204`, for images and documents alike.
-- `update-forum-discussion`: `uploads_ids_to_keep` and `attachments_ids_to_keep` choose which existing files survive.
+- Moving a Media center file or folder: `parent_id` on `update-media-file` / `update-media-folder`
+  (same library; a folder moves with its subtree).
+- `update-event`: `attachments_ids_to_keep` omitted or null keeps all, `[]` removes all, a list
+  keeps only those (ids from `attachments[].id`).
+- A `blob_id` already attached, sent again as an event `logo`, is refused with a bare server error
+  (500 rather than 422); the event is unchanged.
+- The original of an image (`original_url` on an event cover, `download_url` of a news `uploads[]`
+  entry) keeps its format and dimensions but is re-encoded, not byte for byte. A PDF attachment
+  comes back byte for byte.
+- A news embedded image: the create answer rewrites the `src` to a relative
+  `/storage/<upload id>/download` link with `data-upload-id`; a read a few seconds later gives the
+  signed WebP link. A news post with no cover reads `is_default: true`.
+- A news embedded `src` that is not a fresh upload key is saved as written, with no error and no
+  `uploads[]` entry: a link to another site, a link read from another community, and a
+  `/storage/<id>/download` link whose file belongs to another community. Such an `<img>` has no
+  `data-upload-id` in the answer.
+- An upload POST built by hand (standard-library multipart, every field as a plain form value, file
+  last) answers `204`, for images and documents alike.
+- `update-forum-discussion`: `uploads_ids_to_keep` and `attachments_ids_to_keep` choose which
+  existing files survive.
 - A news body over 64 KB is stored whole.

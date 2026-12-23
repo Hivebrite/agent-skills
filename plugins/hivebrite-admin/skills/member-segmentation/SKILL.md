@@ -166,7 +166,8 @@ reads. Run the same two checks before reporting the number.
 
 **Where members live.** No location field is documented in the grammar, and `live_location.country`
 returns 0 for a country members do live in. "How many live in Germany" is not answered by a
-`list-users` filter: check `list-user-search-filters` for a location filter before saying so. `educations.degree` does filter.
+`list-users` filter: check `list-user-search-filters` for a location filter before saying so.
+`educations.degree` does filter.
 
 **Free-text custom fields.** The tools do not filter or aggregate on open-text fields. So "group
 members by the organization name they typed" means fetching profiles and processing them locally,
@@ -212,11 +213,11 @@ small `limit` (5): each event row is large and cannot be trimmed, so keep only t
 **Actually attended (checked in) is not in the grammar** for RSVP events. Read it per event from
 `list-event-rsvps-by-event` with `check_in_status: attended` (or `list-event-attendees-by-event`
 with `check_in_status: show` for ticketed events), `limit` 25, reading `pagination.total`: one call
-per event. So "who registered" is one call for any number of events; "who showed up" is one call
-per event. Say which one you answered. For other
-"did or did not do X" segments — posted, donated — the member list alone is not enough. Pull the
-activity from the relevant module (`list-donation-orders`, `list-posts`) and intersect with the
-member segment locally. Keep both sides bounded and say what window you used.
+per event. So "who registered" is one call for any number of events; "who showed up" is one call per
+event. Say which one you answered. For other "did or did not do X" segments — posted, donated — the
+member list alone is not enough. Pull the activity from the relevant module (`list-donation-orders`,
+`list-posts`) and intersect with the member segment locally. Keep both sides bounded and say what
+window you used.
 
 ## Acting on a segment
 
@@ -224,15 +225,14 @@ Once the segment is right:
 
 - **Bulk updates** — `bulk-update-users`, up to about 500 members per call. Each item needs `id`
   plus the fields to change. **It is transactional: if one item fails, the entire batch is rolled
-  back.**
-  So validate the data first, and on failure report that *nothing* was applied rather than leaving
-  the admin unsure how far it got. **Dry-run first:** match every row to an existing member, list the
-  rows that could not be matched and those that already hold the target value, show old → new
-  values, save the current values (id plus each field to change) to a local CSV or JSON backup and
-  say where it is, and get a yes on the list before writing. The update is final: only another
-  update reverses it (see `hivebrite-getting-started`, Step 3 rule 1).
-  You can match on `external_id` or `previous_id` instead of the internal id by setting `key` at
-  the root — essential when working from an external system's export.
+  back.** So validate the data first, and on failure report that *nothing* was applied rather than
+  leaving the admin unsure how far it got. **Dry-run first:** match every row to an existing member,
+  list the rows that could not be matched and those that already hold the target value, show old →
+  new values, save the current values (id plus each field to change) to a local CSV or JSON backup
+  and say where it is, and get a yes on the list before writing. The update is final: only another
+  update reverses it (see `hivebrite-getting-started`, Step 3 rule 1). You can match on
+  `external_id` or `previous_id` instead of the internal id by setting `key` at the root — essential
+  when working from an external system's export.
 - **Email campaigns** (`emailing`) — the segment becomes a user list (`create-user-list` with its
   first `user_ids`, a dynamic list from the same `query`, or an existing list), and the campaign is
   sent to it. See the `comms-and-campaigns` skill for the workflow.

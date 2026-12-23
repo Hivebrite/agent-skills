@@ -87,13 +87,13 @@ most conversation happens in groups, say the check covers the feed and forum.
 1. `list-posts` over the window (`created_at[gt]`) with a bounded `per_page` (25 at most; a larger
    page is refused), ranked locally by `likes_count` + comments_and_replies_count, which every post
    carries, so no per-post count calls are needed. There is no sort, so read `pagination.total`
-   first: one month can easily hold 500 feed posts (20 pages).
-   Above about 8 pages, narrow the window or rank one group at a time, and say what you covered.
-   Without `group_id` the tool returns feed posts only; with it, that group's posts only, so a
-   community-wide "best of" needs the feed plus the groups that matter. `list-network-posts`
-   returns feed and group posts together, each with its reaction and comment counts: use it with
-   `limit: 10` and page with `offset` (each attached file carries long signed links, so a page of 25
-   is very large). Neither tool sorts by reactions: rank the pages you read locally.
+   first: one month can easily hold 500 feed posts (20 pages). Above about 8 pages, narrow the
+   window or rank one group at a time, and say what you covered. Without `group_id` the tool returns
+   feed posts only; with it, that group's posts only, so a community-wide "best of" needs the feed
+   plus the groups that matter. `list-network-posts` returns feed and group posts together, each
+   with its reaction and comment counts: use it with `limit: 10` and page with `offset` (each
+   attached file carries long signed links, so a page of 25 is very large). Neither tool sorts by
+   reactions: rank the pages you read locally.
 2. Take the top three, and record the month's totals as the baseline for next month's recap: posts
    (`pagination.total`) and the comments they drew (sum of comments_and_replies_count on the posts
    you read), with the number of distinct members who commented if you sampled comments.
@@ -158,12 +158,11 @@ Groups with **no new post in 21 days** but members who logged in this month. Tha
 One conversation starter from an admin often restarts it, and waiting past three weeks makes recovery
 harder.
 
-Read member counts from each group's `member_count` (see `group-management`), then draft the starter.
-The admin posts it in the group as themselves with the User MCP `create-post` (with the group's
-`group_id`), or runs a quick poll with the User MCP `create-poll` on that post or on a forum discussion they
-started.
-For a group with history, base it on whatever generated the most replies in the last 90 days —
-recycling a proven theme is legitimate facilitation.
+Read member counts from each group's `member_count` (see `group-management`), then draft the
+starter. The admin posts it in the group as themselves with the User MCP `create-post` (with the
+group's `group_id`), or runs a quick poll with the User MCP `create-poll` on that post or on a forum
+discussion they started. For a group with history, base it on whatever generated the most replies in
+the last 90 days — recycling a proven theme is legitimate facilitation.
 
 ## Play 5 — Recover former champions
 
@@ -191,9 +190,9 @@ Members who were engaged before and have been gone 60+ days; never-engaged membe
 
 1. `list-users` with `advanced_search_query`: `confirmed_at` `is_not_empty` and `last_seen_at`
    `is_between` 180 and 60 days ago (the recently lapsed are the most recoverable). Read
-   `pagination.total` for the size; `last_seen_at` `is_empty` means no recorded sign-in, kept apart. On a community whose members were
-   imported it can cover active members too: check a few against posts or rankings before calling
-   them never engaged.
+   `pagination.total` for the size; `last_seen_at` `is_empty` means no recorded sign-in, kept apart.
+   On a community whose members were imported it can cover active members too: check a few against
+   posts or rankings before calling them never engaged.
 2. For a capped sample (say 25, and say so), find what they last did: the last event they attended
    (`list-event-attendees` or `list-event-rsvps` with `member_id`), their last post (`list-posts`
    with `user_id`), and with Engagement Scoring, `get-user-engagement-score` over the 90 days before
@@ -240,9 +239,9 @@ those write **in another member's name** (the author is the `user_id` you pass),
 publishes under the wrong person, and it skips what a real member post goes through. The
 organization's voice is a news post (`create-news-post`, Admin MCP).
 
-**Only news has a draft state.** A post goes live when it is created (or at the time it is
-scheduled for), so its draft lives in the chat: show the text and post it only after the admin approves it. For an article, create it
-unpublished in the community and let the admin publish.
+**Only news has a draft state.** A post goes live when it is created (or at the time it is scheduled
+for), so its draft lives in the chat: show the text and post it only after the admin approves it.
+For an article, create it unpublished in the community and let the admin publish.
 
 If the User MCP is not connected, invite the admin to connect it rather than switching to the admin
 tool: *"To post this as you, add the Hivebrite User connector for this same community and sign in

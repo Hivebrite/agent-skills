@@ -59,15 +59,16 @@ community uses and work with those names.
   so rather than implying the number is windowed.
 - It returns `user_id`, rank and score with **no names**, and no paging or limit: the whole ranking
   comes back in one answer. With `scope: "Network"`, always pass a date window: the all-time ranking
-  lists every ranked member (hundreds of rows), a very large answer; a 30-day window keeps it to a few dozen rows. Resolve names with **one** `list-users` call passing the top ids as `user_ids`
-  (up to 25, `per_page: 25`, no `advanced_search_query`): the compact rows carry name and email.
-  Keep `get-user` for the few people whose profile you will actually read; it returns a heavy
-  profile per call.
+  lists every ranked member (hundreds of rows), a very large answer; a 30-day window keeps it to a
+  few dozen rows. Resolve names with **one** `list-users` call passing the top ids as `user_ids` (up
+  to 25, `per_page: 25`, no `advanced_search_query`): the compact rows carry name and email. Keep
+  `get-user` for the few people whose profile you will actually read; it returns a heavy profile per
+  call.
 - The envelope is **`{"rankings": [...]}`**, not `{data, pagination}`.
 - **When Engagement Scoring is not enabled, the answer is `{"rankings": []}` — success, not an
-  error**. Treat empty as "no scoring data", never as "nobody qualifies". Fall back to counting posts and comments
-  by author from `list-posts` / `list-content-comments` (one call per item, so sample), and label it
-  a contribution proxy.
+  error**. Treat empty as "no scoring data", never as "nobody qualifies". Fall back to counting
+  posts and comments by author from `list-posts` / `list-content-comments` (one call per item, so
+  sample), and label it a contribution proxy.
 
 **This matters most here, because recognition is public.** Recognition built on an empty ranking
 either produces nothing, or presents whoever happens to appear in a fallback query as "your top
@@ -133,7 +134,8 @@ Present the ten with what drives their score, their current role, and the sugges
   visibly a human.
 - `create-comment` — a specific reply on the member's actual post. Reference what they said.
 - `create-post` — a feed or group post in their own name, for example a shout-out. Editable with
-  `update-post` (keep a backup of the current text before changing it); removing it is done in the community or the back office.
+  `update-post` (keep a backup of the current text before changing it); removing it is done in the
+  community or the back office.
 - `create-story` — a personal story, in their own name.
 - `create-poll` — a poll on a post or forum discussion they own, useful for pulling a quiet group back in.
 
@@ -169,8 +171,8 @@ For each person you are going to contact, fetch enough to name **one concrete th
 title, a thread they drove, an event they attended, a topic they keep commenting on. That single
 detail carries the whole message.
 
-For the commenters-who-never-post segment, name the topics they engage with:
-*"You've been commenting on the leadership threads — we'd love your own take as a post."*
+For the commenters-who-never-post segment, name the topics they engage with: *"You've been
+commenting on the leadership threads — we'd love your own take as a post."*
 
 For potential leaders, be concrete about the ask: which group, why them, and what co-leading would
 involve. "Would you co-lead X?" with no shape gets declined. **Suggest the role, do not grant it** — a

@@ -55,10 +55,11 @@ Fields worth reading in an audit:
 **`list-group-members`** — the members of **one** group (`id`), one row per member: `user_id`,
 `status`, `joined_at` and `added_by_type` (`admin`, `user` when they joined by themselves,
 `membership_type`, `user_list`, or `null` for imported or seeded rows). Rows carry ids, not names:
-resolve the ones you show with one `list-users` call on `user_ids`. By default only current members; `status: ["left"]` lists those
-who left or were removed, `["member", "left"]` both. Page with `page_size` (up to 100) and `after`
-set to the previous page's `pagination.end_cursor` while `pagination.has_next_page` is true;
-`pagination.total` is the count. `updated_after` returns the memberships changed since a date.
+resolve the ones you show with one `list-users` call on `user_ids`. By default only current members;
+`status: ["left"]` lists those who left or were removed, `["member", "left"]` both. Page with
+`page_size` (up to 100) and `after` set to the previous page's `pagination.end_cursor` while
+`pagination.has_next_page` is true; `pagination.total` is the count. `updated_after` returns the
+memberships changed since a date.
 
 - **`joined_at` is on every row**, which is what makes "members who joined this group recently"
   answerable without extra calls.
@@ -141,12 +142,13 @@ flagging it. For a group with history, look at what generated the most replies o
 and build the starter on that theme. Recycling a proven theme is legitimate facilitation, not a
 shortcut.
 
-**The admin posts the starter as themselves, through the User MCP**, after approving the draft: `create-post` with the
-group's `group_id`, or `create-forum-discussion`, and `create-poll` on that post or discussion for a quick poll.
-Not the Admin MCP `create-post`: it writes in the name of the member in `user_id`, so a wrong id
-publishes under the wrong person, and it skips what a real member post goes through. If the User MCP
-is not connected, invite the admin to add the Hivebrite User connector for this same community,
-sign in with their own member login and ask again; draft the starter meanwhile.
+**The admin posts the starter as themselves, through the User MCP**, after approving the draft:
+`create-post` with the group's `group_id`, or `create-forum-discussion`, and `create-poll` on that
+post or discussion for a quick poll. Not the Admin MCP `create-post`: it writes in the name of the
+member in `user_id`, so a wrong id publishes under the wrong person, and it skips what a real member
+post goes through. If the User MCP is not connected, invite the admin to add the Hivebrite User
+connector for this same community, sign in with their own member login and ask again; draft the
+starter meanwhile.
 
 ## Play 1b — Quiet groups whose members still visit
 
@@ -158,8 +160,9 @@ nobody is starting anything.
 2. Members visiting: the group's member ids (`list-group-members`, up to 100 a page) crossed with
    `list-users` on `user_ids` and `visited_since` the first of the month. It costs a few calls per
    group, so run it on the quiet groups only, and say how many you checked.
-3. **The last topic that got replies**: `list-posts` with `group_id` over the last 90 days (the
-   list has no useful order: read every page and rank locally) by comments_and_replies_count, or the group's discussions by `comments_count`.
+3. **The last topic that got replies**: `list-posts` with `group_id` over the last 90 days (the list
+   has no useful order: read every page and rank locally) by comments_and_replies_count, or the
+   group's discussions by `comments_count`.
 4. **Who should post it**: the group's admin (`list-admins` with `type: "topic"` and
    `managed_topic_id`), checking they signed in recently; if none has, say the group needs a leader
    (Play 2).
@@ -174,9 +177,9 @@ Two opposite situations, both easy to miss on a dashboard.
 
 **Leaderless:** groups with no group admin at all, or whose admin has not logged in for 45+ days.
 `list-admins` with `type: "topic"` (25 per page at most, whatever its description says) gives each
-admin's `managed_topic_ids`; a group in nobody's list has no leader. An admin's linked `user` can come back with `id: null`, so match by email
-(`find-user`) before checking last-seen with `list-users` (`visited_since`). Leaderless groups
-decay faster than any other kind.
+admin's `managed_topic_ids`; a group in nobody's list has no leader. An admin's linked `user` can
+come back with `id: null`, so match by email (`find-user`) before checking last-seen with
+`list-users` (`visited_since`). Leaderless groups decay faster than any other kind.
 
 **Overloaded:** members who are group admins in more than three groups at once. Four or more is a
 lot to sustain, and sharing the load early is far easier than reviving a group afterwards. Get
@@ -220,6 +223,8 @@ life — run it weekly on a genuinely recent cohort.
    - **The group's welcome email goes out by default** (`send_confirmation_email` is `true`). Ask
      the admin whether members should be notified, and send `false` to add them silently, for
      example when you send your own welcome; then draft a short welcome mentioning the group.
+     The tools don't return the text of that email: ask the admin to read it in the group's
+     settings in the back office (**Welcome email**) before sending it.
    - Show the plan (each member, the group, the total, and whether the welcome email goes out) and
      place them only after a yes.
    - Members already in the group are counted in `skipped_count`, so a retry is safe. Any id that is
@@ -231,24 +236,42 @@ Also worth running on engaged but isolated members: 3+ logins in the last 30 day
 two groups.
 
 **Adding many members at once:** `add-group-members` takes up to 1,000 ids per group;
-`bulk-update-group-members` with `action: "add"` takes up to 10,000 as one background operation
-(it needs an `Idempotency-Key`, and the result shows in `list-group-members` a few minutes later).
+`bulk-update-group-members` with `action: "add"` takes up to 10,000 as one background operation (it
+needs an `Idempotency-Key`, and the result shows in `list-group-members` a few minutes later).
 Dry-run the names against members first. Several groups take one `add-group-members` call each;
 prospects go in with `add-group-prospects`. **Removing members** is `bulk-update-group-members` with
 `action: "remove"`: removed people stay in the community and are listed as former members. Use it
-only for the people the admin named, show each one and the count, save their ids first (so they
-can be added back with `add-group-members`, with `send_confirmation_email: false` to skip the
-welcome email), and send it after an explicit yes. **Prospects** (people the group wants to reach) are read with `list-group-prospects` and added
-with `add-group-prospects`, which notifies no one; a current member in the list refuses the whole
-call (422 `user_already_member`), so take members out first with `list-group-members`. **Requests to join a group** are
-read with `list-group-join-requests` (one group; pending by default, `pagination.total` is the count)
-and decided one at a time with `approve-group-join-request`, `reject-group-join-request` or
-`archive-group-join-request` (set aside, final). Prospects are not requests, and `list-approvals` is
-the community sign-up queue. Show each request (who, when, their message or answers) and act on the
-admin's yes for that one; ask whether the applicant should be emailed (`send_email`: `none` by
-default, `default` or `custom`). A request that carries `community_join_request_id` comes from
-someone who is not a member yet: approve or link their request to join the community first
-(`member-onboarding`), then decide the group request.
+only for the people the admin named, show each one and the count, save their ids first (so they can
+be added back with `add-group-members`, with `send_confirmation_email: false` to skip the welcome
+email), and send it after an explicit yes. **Prospects** (people the group wants to reach) are read
+with `list-group-prospects` and added with `add-group-prospects`, which notifies no one; a current
+member in the list refuses the whole call (422 `user_already_member`), so take members out first
+with `list-group-members`. **Requests to join a group** are read with `list-group-join-requests`
+(one group; pending by default, `pagination.total` is the count) and decided one at a time with
+`approve-group-join-request`, `reject-group-join-request` or `archive-group-join-request` (set
+aside, final). Prospects are not requests, and `list-approvals` is the community sign-up queue. Show
+each request (who, when, their message or answers) and act on the admin's yes for that one; ask
+whether the applicant should be emailed (`send_email`: `none` by default, `default` or `custom`). A
+request that carries `community_join_request_id` comes from someone who is not a member yet: approve
+or link their request to join the community first (`member-onboarding`), then decide the group
+request.
+
+**A second account.** Before adding someone the admin named by name or email, search members by
+their name. When two records look like the same person, show both (activation, sign-in count,
+cluster) and ask which one to add.
+
+**Hiding a member from one group's directory** (staff or facilitators, for example) is a member
+setting: `update-user` with `config.opt_out_of_group_directories`, a list of
+`{"topic_id": <group id>, "visible": false}`; `bulk-update-users` takes the same `config` for
+several members. Only the groups listed change, and a group the member does not belong to is
+ignored without an error. Read the current values with `get-user`, confirm, and save them first.
+
+**Who a group's directory shows** is set in the back office:
+
+- Members who have not activated their account appear only when the community's People Directory
+  option **Display all users** is on.
+- With autonomous groups enabled, the group's members page has **Users displayed in the
+  directory**: **All users**, or **Restricted** by filters such as clusters.
 
 **Use `add-group-members`, not `create-group-follower`.** The follower tool is the old name for
 adding a member: it makes the person a **full member**, even in a group that asks for a join request

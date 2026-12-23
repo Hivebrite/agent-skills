@@ -51,10 +51,10 @@ Worth knowing:
   page is enough for a progress review. (Every `per_page` in this module is capped at 25; a larger
   page is refused.)
 - `status` is a string (`"published"`), and `recurring_mode` too (`"no_recurring"`).
-- **No start or end date.** Neither
-  `list-donation-campaigns` nor `get-donation-campaign` returns a campaign start or end date, only
-  `created_at` / `updated_at`. Funds do carry `start_date` / `end_date`, so use the linked fund's
-  dates when there is one, and otherwise ask the admin for the deadline.
+- **No start or end date.** Neither `list-donation-campaigns` nor `get-donation-campaign` returns a
+  campaign start or end date, only `created_at` / `updated_at`. Funds do carry `start_date` /
+  `end_date`, so use the linked fund's dates when there is one, and otherwise ask the admin for the
+  deadline.
 
 **Donations at membership checkout:** `list-membership-donation-campaigns` lists the campaigns
 offered when members buy a membership, with `total_raised` and `donations_count`; they are set up
@@ -73,11 +73,11 @@ as raised. Read-only; gifts are created with their order.
 
 **`list-donation-orders`** — the workhorse. Two things to watch:
 
-1. **`campaign_ids` is a list of campaign ids** (for example `[101, 102]`), numbers in a list. It also
-   filters by **`user_ids`** (a list) and `updated_since`, and the filters combine: `user_ids` plus
-   `campaign_ids` with `per_page: 1` answers "has this donor given to this campaign?" in one call
-   from `pagination.total`. There is **no
-   `payment_status` filter**, so paid-only totals mean reading every page.
+1. **`campaign_ids` is a list of campaign ids** (for example `[101, 102]`), numbers in a list. It
+   also filters by **`user_ids`** (a list) and `updated_since`, and the filters combine: `user_ids`
+   plus `campaign_ids` with `per_page: 1` answers "has this donor given to this campaign?" in one
+   call from `pagination.total`. There is **no `payment_status` filter**, so paid-only totals mean
+   reading every page.
 2. **The payload is heavy.** Each order carries a nested `billing_address` object, a full `currency`
    object, `customizable_attributes`, dedication fields, gift ids and a receipt id. Two orders is
    already a substantial response (about 1 KB per order, so a page of 25 is about 25 KB). **Keep
@@ -91,11 +91,11 @@ internal keys rather than the fields' labels.
 Each order carries the donor's `firstname`, `lastname` and `email`, so a donor list needs no
 `get-user` calls. `payment_status` can be `refunded`, which is not revenue either.
 
-Useful order fields: `amount`, `payment_status`, `campaign_id`, `user_id`, `recurring_payment_enabled`,
-`lifelong_payment_enabled`, `recurring_payments_left`, `periodicity`, `created_at`,
-`in_honor_of` / `in_memory_of` / `on_behalf_of`, `dedication_title`, `promotion_code`, `tax_number`.
-The order's submitted_by field does not tell staff-recorded orders from donor ones (its type reads empty), so ask
-the admin which orders were entered by hand rather than inferring it.
+Useful order fields: `amount`, `payment_status`, `campaign_id`, `user_id`,
+`recurring_payment_enabled`, `lifelong_payment_enabled`, `recurring_payments_left`, `periodicity`,
+`created_at`, `in_honor_of` / `in_memory_of` / `on_behalf_of`, `dedication_title`, `promotion_code`,
+`tax_number`. The order's submitted_by field does not tell staff-recorded orders from donor ones
+(its type reads empty), so ask the admin which orders were entered by hand rather than inferring it.
 
 `periodicity` returns `"none"` for one-off gifts, alongside the recurring values (`week`,
 `two_weeks`, `month`, `three_months`, `six_months`, `year`).
@@ -183,14 +183,14 @@ Before running a batch:
 6. Get explicit confirmation, then update **one order at a time** (there is no bulk tool for
    orders), reporting progress. Start with a few, check them with the admin, then continue.
 
-Switching recurring off also resets the order's
-`periodicity` to `"none"` and leaves `recurring_payments_left` as it was. So take the periodicity
-for your report from the list you showed the admin, not from the order afterwards.
+Switching recurring off also resets the order's `periodicity` to `"none"` and leaves
+`recurring_payments_left` as it was. So take the periodicity for your report from the list you
+showed the admin, not from the order afterwards.
 
-**Treat `amount` as fixed after creation.** An
-`amount` sent to `update-donation-order` is accepted on the order, but its gift line keeps the old
-amount, so order totals and fund totals (from `list-donation-gifts`) stop agreeing. Do not send it.
-To change a donation's amount, the order has to be removed in the back office and recreated.
+**Treat `amount` as fixed after creation.** An `amount` sent to `update-donation-order` is accepted
+on the order, but its gift line keeps the old amount, so order totals and fund totals (from
+`list-donation-gifts`) stop agreeing. Do not send it. To change a donation's amount, the order has
+to be removed in the back office and recreated.
 
 Other editable fields: donor identity, `billing_address`, `periodicity`, `customizable_attributes`,
 dedication fields, `promotion_code`, `tax_number`.

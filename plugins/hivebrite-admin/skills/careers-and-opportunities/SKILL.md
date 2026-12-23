@@ -122,9 +122,10 @@ three spellings across three postings.
 
 1. Collect the distinct `company_name` values of the listings whose `organization_id` is null
    (walk `list-opportunities` once, `page_size` 100).
-2. `list-organizations` with all of them in `name` (whole-name match, ignoring case, up to 100 values
-   in one call), rather than reading the whole directory: five names are one call. For the names that did not match, try `search`
-   on a distinctive part of the name to catch spelling and legal-suffix variants.
+2. `list-organizations` with all of them in `name` (whole-name match, ignoring case, up to 100
+   values in one call), rather than reading the whole directory: five names are one call. For the
+   names that did not match, try `search` on a distinctive part of the name to catch spelling and
+   legal-suffix variants.
 3. Match, and report: exact matches that could be linked, near-misses (spelling and legal-suffix
    variants), and names absent from the directory entirely.
 4. Link from now on: a new listing sent with `organization_id` takes the organization's name (and
@@ -139,11 +140,12 @@ local work on a bounded set. Keep the set bounded.
 
 ## The organization directory
 
-`list-organizations` has many filters. Beyond a `search` on the name: exact-match lists on `name`, `company_identifier`, `company_number`, `email`, `external_id`,
-**`siret_nb`, `siren_nb`, `code_naf`** (French statutory identifiers) and `employee_count_range`;
-`industry_ids` and `category_ids`; `jurisdiction`, `status` (`draft` / `checked`),
-`activity_status` (`active` / `ceased`) and `do_not_contact`; and `updated_since`, `created_after`,
-`created_before` for recent changes.
+`list-organizations` has many filters. Beyond a `search` on the name: exact-match lists on `name`,
+`company_identifier`, `company_number`, `email`, `external_id`, **`siret_nb`, `siren_nb`,
+`code_naf`** (French statutory identifiers) and `employee_count_range`; `industry_ids` and
+`category_ids`; `jurisdiction`, `status` (`draft` / `checked`), `activity_status` (`active` /
+`ceased`) and `do_not_contact`; and `updated_since`, `created_after`, `created_before` for recent
+changes.
 
 Practical notes:
 
@@ -161,11 +163,11 @@ Practical notes:
 - **Always resend `status` and `activity_status` on `update-organization`.** An update that leaves
   `status` out sets it back to `draft`, which hides a checked organization from members. Send
   `status` and `activity_status` with their current values (or the new ones), so a ceased
-  organization also stays ceased, and check both in the answer. `bulk-create-or-update-organizations` keeps
-  them when they are left out, so prefer it for updates. To sync
-  many at once, `bulk-create-or-update-organizations` takes up to 500 per call (an item with an id
-  updates, one without creates) and handles each item on its own: a failed item does not stop the
-  others, so read the per-item errors.
+  organization also stays ceased, and check both in the answer.
+  `bulk-create-or-update-organizations` keeps them when they are left out, so prefer it for updates.
+  To sync many at once, `bulk-create-or-update-organizations` takes up to 500 per call (an item with
+  an id updates, one without creates) and handles each item on its own: a failed item does not stop
+  the others, so read the per-item errors.
 
 The statutory fields (SIREN/SIRET/NAF) matter for European customers doing genuine company
 reconciliation — they are the reliable join key where names are not.

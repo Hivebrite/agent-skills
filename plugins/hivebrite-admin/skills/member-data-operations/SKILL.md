@@ -25,11 +25,11 @@ Step 3 rule 1).
 
 ## The two bulk tools
 
-**`bulk-create-users`** — root `users`, an array. Up to **~500 per call**.
-Per-member required: **`email`** (unique in the network) and **`sub_network_ids`** (at least one).
+**`bulk-create-users`** — root `users`, an array. Up to **~500 per call**. Per-member required:
+**`email`** (unique in the network) and **`sub_network_ids`** (at least one).
 
-**`bulk-update-users`** — root `users`, an array. Up to **~500 per call**.
-Per-item required: **`id`**.
+**`bulk-update-users`** — root `users`, an array. Up to **~500 per call**. Per-item required:
+**`id`**.
 
 **Both are transactional: if any single record fails, the entire batch is rolled back.** So are
 `bulk-create-user-experiences` and `bulk-create-user-educations` (one member's history per call).
@@ -111,10 +111,10 @@ unless the question needs custom fields: it makes every row several times heavie
 
 ## The invitation-email decision
 
-The `notify_after_create: <email field>` setting on `bulk-create-users` controls whether new
-members get an invitation, **and which email field it uses**: `primary_email`, `email`, `email2`, `email3`, or a fallback chain
-(`email1then2`, `email1then2then3`, `email2then1`, `email3then2then1`, `email1and2`,
-`email1and2and3`).
+The `notify_after_create: <email field>` setting on `bulk-create-users` controls whether new members
+get an invitation, **and which email field it uses**: `primary_email`, `email`, `email2`, `email3`,
+or a fallback chain (`email1then2`, `email1then2then3`, `email2then1`, `email3then2then1`,
+`email1and2`, `email1and2and3`).
 
 **Ask about this explicitly. Never guess.** Members imported without an invitation can be invited
 later; an invitation sent to 500 people cannot be recalled. The fallback chains matter for alumni
@@ -127,17 +127,17 @@ member later, with `recipient_type` picking the email field.
 
 ## Running the import
 
-1. **Show a dry run and get an explicit yes**: total rows, the field mapping, cluster assignment, whether emails will be
-   sent, 2–3 sample records rendered as they will be created, and the rows that will **not** go in
-   as new members — emails that already belong to a member, and rows that could not be mapped. For a
-   bulk update, the dry run shows each field's current and new value on sample rows, and lists the
-   rows whose `id` or external key matched no member.
+1. **Show a dry run and get an explicit yes**: total rows, the field mapping, cluster assignment,
+   whether emails will be sent, 2–3 sample records rendered as they will be created, and the rows
+   that will **not** go in as new members — emails that already belong to a member, and rows that
+   could not be mapped. For a bulk update, the dry run shows each field's current and new value on
+   sample rows, and lists the rows whose `id` or external key matched no member.
 2. **Pilot with 5–10 records.** Confirm they landed correctly with `list-users`. This catches field
    mapping errors at a cost of ten records rather than five hundred.
 3. **Then the full run**, in batches of about 50 even though the tool accepts ~500. Both bulk tools
-   answer with the **full profile of every member written**, about 4,000 characters each, so a 500-row batch returns about 2 MB and can break the
-   session. Do not read the profiles back: check the count instead (step 4). For several batches,
-   report after each one.
+   answer with the **full profile of every member written**, about 4,000 characters each, so a
+   500-row batch returns about 2 MB and can break the session. Do not read the profiles back: check
+   the count instead (step 4). For several batches, report after each one.
 4. **Verify** with a count: `list-users` filtered on what you just created, `per_page: 1`, reading
    `pagination.total`. Compare against the input row count and state both numbers. Then say how
    many imported rows carried each goal field from item 0, so the admin knows what they can now
@@ -151,12 +151,12 @@ cause, split the batch in halves to find it.
 
 ## Bulk updates
 
-Same shape, and the same care. **Before any update, save the current values** (each member's id
-plus every field about to change, read with `list-users`) to a local CSV or JSON file and tell the
-admin where it is: it is what a reverse update is built from. Then show old → new values and wait
-for a yes. For a single member, `update-user` also works by your own reference:
-set `key` to `external_id` (or `previous_id`) and put that value in `id`. To look someone up by
-email use `find-user` — `get-user` does not accept an email. Common jobs:
+Same shape, and the same care. **Before any update, save the current values** (each member's id plus
+every field about to change, read with `list-users`) to a local CSV or JSON file and tell the admin
+where it is: it is what a reverse update is built from. Then show old → new values and wait for a
+yes. For a single member, `update-user` also works by your own reference: set `key` to `external_id`
+(or `previous_id`) and put that value in `id`. To look someone up by email use `find-user` —
+`get-user` does not accept an email. Common jobs:
 
 - **Backfill a field** across a segment — build the segment with `member-segmentation`, then update.
 - **Correct imported data** — a wrong cluster, a mis-mapped field.
@@ -167,9 +167,9 @@ email use `find-user` — `get-user` does not accept an email. Common jobs:
   the keys to change under `preferences` (for example `activity` › `event` › `email: false`); the
   answer is the saved settings, so no read-back. Never send a channel that reads `null`. Read
   `preferences`, not the older flat flags beside it, which do not follow the change. Keep the
-  settings you read as the backup. For many
-  members, say the cost first (one call each, about 150 a minute at most), agree batches with the
-  admin, and pace them; for a whole community, the back office may be quicker.
+  settings you read as the backup. For many members, say the cost first (one call each, about 150 a
+  minute at most), agree batches with the admin, and pace them; for a whole community, the back
+  office may be quicker.
 - **Privacy config** — the `config` object (`private_profile`, `opt_out_of_directory`,
   `opt_out_of_messaging`, `share_*`).
 
@@ -196,14 +196,13 @@ on the exact name.
 **Which id each tool takes.** The tools named "user-" take the **member's** id as `id`:
 `create-user-education`, `create-user-experience`, `bulk-create-user-educations`,
 `bulk-create-user-experiences`, `list-user-educations`, `list-user-experiences`. The others take the
-**record's** own id: `update-education`, `update-experience`, `get-education`, `get-experience`.
-A member id passed to `update-education` is read as an education id. Read the
-record ids from `list-user-educations` or `list-user-experiences` first. The field names differ too:
-the school is `school_name` on the "user-" tools and `school` on `update-education`. Prefer the
-"user-" tools for adding: `create-education` also adds one, but takes the member as `user_id` inside
-the education, the school as `school` and the field of study as free text (`field_of_study`). There
-is no bulk update: correcting many records is one `update-education` or `update-experience` call
-each.
+**record's** own id: `update-education`, `update-experience`, `get-education`, `get-experience`. A
+member id passed to `update-education` is read as an education id. Read the record ids from
+`list-user-educations` or `list-user-experiences` first. The field names differ too: the school is
+`school_name` on the "user-" tools and `school` on `update-education`. Prefer the "user-" tools for
+adding: `create-education` also adds one, but takes the member as `user_id` inside the education,
+the school as `school` and the field of study as free text (`field_of_study`). There is no bulk
+update: correcting many records is one `update-education` or `update-experience` call each.
 
 **Note that experiences carry company as free text unless you link a company id.** If the admin
 cares about a clean organization directory, resolve names against `list-organizations` before importing —

@@ -17,8 +17,8 @@ Talk to the admin in product names: custom fields (`customizable_attributes` in 
 
 ## `list-user-data-fields` — the map
 
-Start here. It returns the **entire member profile schema**. Not
-paginated; the envelope is `{"fields": [...]}`.
+Start here. It returns the **entire member profile schema**. Not paginated; the envelope is
+`{"fields": [...]}`.
 
 Per field: `name` (the API name), `display_name` (what the admin sees), `type`, `options` (for select
 fields), `customizable` (`true` = custom field, `false` = predefined), `read_only`,
@@ -46,13 +46,13 @@ unfiltered total, the condition was not applied (see `member-segmentation`).
 An admin asking to "filter by Cluster" needs `sub_network_ids`, both as the `list-users` parameter
 and as the advanced-search field (with `is_one_of`); the schema calls the same data `sub_networks`.
 Guessing `cluster` returns nothing, and in the advanced-search grammar an unknown field gives **no
-error**: the empty result looks like a real finding. **Resolve the name first**,
-and check it against the field list in the `member-segmentation` skill.
+error**: the empty result looks like a real finding. **Resolve the name first**, and check it
+against the field list in the `member-segmentation` skill.
 
-Types returned: `string`, `text`, `date`, `select`, `object`, `attachment`, and for custom fields also
-`decimal` (a Number field) and `boolean`. Note that `object` fields
-(`live_location`, `postal_personal`, `sub_networks`, `industries`, `nationalities`) are structured,
-so they do not behave like text in a filter.
+Types returned: `string`, `text`, `date`, `select`, `object`, `attachment`, and for custom fields
+also `decimal` (a Number field) and `boolean`. Note that `object` fields (`live_location`,
+`postal_personal`, `sub_networks`, `industries`, `nationalities`) are structured, so they do not
+behave like text in a filter.
 
 **Watch `read_only`.** `skills` is read-only: it is derived, not set. A write to it is refused, so
 do not offer to bulk-populate skills.
@@ -98,17 +98,17 @@ matching one: `create-user-customizable-attribute`, `create-event-customizable-a
 (`link-donation-campaign-customizable-attribute`). Mentoring forms are per program: their questions
 are read, created and changed with `list-mentoring-profile-questions`,
 `create-mentoring-profile-question` and `update-mentoring-profile-question` on the program's id (a
-new question stays off the form until `enabled` is true; see `mentoring-programs`). The experience tools
-(`create-experience-customizable-attribute`, `update-experience-customizable-attribute`) are not
-listed on every connection: when the connection does not list them, experience custom fields are
-created and changed in the back office. Before creating, show
-the name, type, options, visibility and whether it is required, and create only after a yes: a new
-field stays until removed in the back office. Before changing an existing field (the
-`update-*-customizable-attribute` tools, or `update-mentoring-profile-question`), keep its current
-definition, from `list-customizable-attributes` (or `list-mentoring-profile-questions`), as the backup and show old → new. Event fields are the
-exception: `create-event-customizable-attribute` adds a registration **question** to one event (its
-`id`, a `label` and an `answer_type`), linked to tickets or add-ons by the question's own `ticket_ids`
-/ `addon_ids`, and read back with `list-event-questions`.
+new question stays off the form until `enabled` is true; see `mentoring-programs`). The experience
+tools (`create-experience-customizable-attribute`, `update-experience-customizable-attribute`) are
+not listed on every connection: when the connection does not list them, experience custom fields are
+created and changed in the back office. Before creating, show the name, type, options, visibility
+and whether it is required, and create only after a yes: a new field stays until removed in the back
+office. Before changing an existing field (the `update-*-customizable-attribute` tools, or
+`update-mentoring-profile-question`), keep its current definition, from
+`list-customizable-attributes` (or `list-mentoring-profile-questions`), as the backup and show old →
+new. Event fields are the exception: `create-event-customizable-attribute` adds a registration
+**question** to one event (its `id`, a `label` and an `answer_type`), linked to tickets or add-ons
+by the question's own `ticket_ids` / `addon_ids`, and read back with `list-event-questions`.
 
 ## Project fields
 
@@ -178,11 +178,11 @@ strings:
 | `list-roles` | Member roles |
 | `list-current-locations` | Location reference data |
 
-**Check the currency before any price:** `list-currencies` returns only
-the currencies **enabled on this network** (often just two or three, such as EUR and USD). A ticket,
-membership plan or campaign priced in a currency that is not enabled produces a generic *"Sorry, an
-error occurred"* for members at checkout, with nothing on the record to explain why. **Check
-`list-currencies` before setting any price.**
+**Check the currency before any price:** `list-currencies` returns only the currencies **enabled on
+this network** (often just two or three, such as EUR and USD). A ticket, membership plan or campaign
+priced in a currency that is not enabled produces a generic *"Sorry, an error occurred"* for members
+at checkout, with nothing on the record to explain why. **Check `list-currencies` before setting any
+price.**
 
 ## Auditing the data model
 

@@ -16,7 +16,8 @@ events, forum discussions, Organizations, Media center, groups (`topic` in the t
 
 **1. Uploading needs code execution with internet access.** The file's bytes go straight from the
 assistant to Hivebrite's storage, not through the MCP, so the assistant needs a code execution (or
-code interpreter) feature that is turned on and allowed to reach the internet. Check before promising anything:
+code interpreter) feature that is turned on and allowed to reach the internet. Check before
+promising anything:
 
 - **Available** → proceed.
 - **Not available** → say so in your first reply. You can still create every record (text, dates,
@@ -46,11 +47,12 @@ presigns, one upload run and one `update-event`.
 
 Three rules to watch:
 
-- **One upload, one record.** An `id` can be attached once. Putting the same image on two posts means
-  uploading it twice. A reused `id` is refused; on an event it comes back as a bare server error
-  rather than a clear message, so do not read that error as an outage: presign again. In the bulk tools for news, Media center files and
-  folders, forum discussions and organizations each item stands alone: a reused `id` fails only
-  that item, the others are still created, so read the per-item errors and resend only those.
+- **One upload, one record.** An `id` can be attached once. Putting the same image on two posts
+  means uploading it twice. A reused `id` is refused; on an event it comes back as a bare server
+  error rather than a clear message, so do not read that error as an outage: presign again. In the
+  bulk tools for news, Media center files and folders, forum discussions and organizations each item
+  stands alone: a reused `id` fails only that item, the others are still created, so read the
+  per-item errors and resend only those.
 - **Files are virus-scanned after the write** — usually seconds, sometimes up to a minute. Until then
   a read shows the **default cover**, a **null logo** or a **null download link**, and an embedded
   image's `src` can be empty. Read the record again a minute later **before** concluding a file was
@@ -176,12 +178,11 @@ migration is complete, and the place to resume from if the session ends.
 - **Media center thumbnails** are not copied with the file. Download the source's `thumbnail_url`
   and send it as `thumbnail`, or the copy gets a generated one.
 - **Removing an attachment from an event**: `update-event` takes `attachments_ids_to_keep` — left
-  out keeps them all, an empty list removes every attachment, a list of `attachments[].id` keeps only
-  those. The update's answer lists what is left. News
-  posts take the same field on `update-news-post`, and forum discussions take
-  `attachments_ids_to_keep` and `uploads_ids_to_keep`. A removed attachment is not restored by
-  another update without uploading it again, so download it and list what will be removed before
-  confirming.
+  out keeps them all, an empty list removes every attachment, a list of `attachments[].id` keeps
+  only those. The update's answer lists what is left. News posts take the same field on
+  `update-news-post`, and forum discussions take `attachments_ids_to_keep` and
+  `uploads_ids_to_keep`. A removed attachment is not restored by another update without uploading it
+  again, so download it and list what will be removed before confirming.
 - **Links in the text to other pages of the old community** are copied as written; list them for the
   admin to update.
 

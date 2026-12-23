@@ -23,11 +23,11 @@ admin sees: memberships (membership types, or plans, and members' memberships), 
 members, community.
 
 **Before a period review or a year-end report**, ask "What did the community bring in for the
-organization this year?" The outcome number is **revenue generated through the community against
-its cost**: completed payments per stream and per currency (Play 1), set against the cost the
-admin gives (the Hivebrite subscription, staff time, events), which the tools do not hold. Record today's value
-(`hivebrite-getting-started`, "Outcome first, then proof"). Chasing one payment, logging a cheque or
-fixing a receipt skips this.
+organization this year?" The outcome number is **revenue generated through the community against its
+cost**: completed payments per stream and per currency (Play 1), set against the cost the admin
+gives (the Hivebrite subscription, staff time, events), which the tools do not hold. Record today's
+value (`hivebrite-getting-started`, "Outcome first, then proof"). Chasing one payment, logging a
+cheque or fixing a receipt skips this.
 
 ## `list-receipts` — the single cross-module view
 
@@ -49,7 +49,8 @@ product_id). Things to know:
   event ticket, the membership type) and say so; on a single-currency community, say which one.
 - **Free tickets produce receipts at 0.0**, marked `paid`. Leave zero-value receipts out of revenue
   counts, or the number of "paid" receipts is inflated.
-- **Not every payment has a receipt.** Receipts come from online checkout and from donations entered in the back office. Donations and memberships recorded from the assistant (with
+- **Not every payment has a receipt.** Receipts come from online checkout and from donations entered
+  in the back office. Donations and memberships recorded from the assistant (with
   `create-donation-order`, `create-membership` or `create-membership-manual-transaction`) have no
   receipt, and donation orders can carry `receipt_id: null`: a community can have dozens of donation
   orders and `filter[product_type]: donation` still return 0 receipts. When a stream shows no or few
@@ -91,14 +92,14 @@ The play with money attached. Sources by module:
 - **Receipts** — filter locally on `payment_status`.
 - **Donations** — `list-donation-orders` (`campaign_ids` is a list of campaign ids, for example
   `[101, 102]`). `payment_status` plus `recurring_payment_enabled`.
-- **Events** — `list-event-bookings` carries `payment_status`
-  (`paid` | `not_paid` | `refunded` | `cancelled` | `cancelled_by_admin`) and can filter on it
-  directly; it pages with `limit` (up to 100) and `offset`, not `per_page`. Pay-later is a
-  legitimate event configuration (`payment_flow: pay_now_or_later` or `only_pay_later`, and
-  `public_attendees_can_pay_later` for guests from public pages). A booking paid outside Hivebrite can be
-  recorded as paid with `update-event-booking` (`payment_status` and a `payment` block); it records
-  the state only. Confirm the booking and its current → new status first, and note the current
-  status in a local backup. Bookings carry their `currency`, which receipts do not.
+- **Events** — `list-event-bookings` carries `payment_status` (`paid` | `not_paid` | `refunded` |
+  `cancelled` | `cancelled_by_admin`) and can filter on it directly; it pages with `limit` (up to
+  100) and `offset`, not `per_page`. Pay-later is a legitimate event configuration
+  (`payment_flow: pay_now_or_later` or `only_pay_later`, and `public_attendees_can_pay_later` for
+  guests from public pages). A booking paid outside Hivebrite can be recorded as paid with
+  `update-event-booking` (`payment_status` and a `payment` block); it records the state only.
+  Confirm the booking and its current → new status first, and note the current status in a local
+  backup. Bookings carry their `currency`, which receipts do not.
 
 **Distinguish "pay later, as designed" from "payment failed".** An event configured for pay-later will
 have unpaid bookings by intent; reporting those as failures wastes the admin's time chasing people who
@@ -188,19 +189,19 @@ file, and confirm with the admin first: only another update reverses it. An `ext
 empty can be set back to an empty text, not to no value, so say that before adding a first
 reference.
 
-**For an event payment, update the booking, not the receipt.** Changing a booking's status with `update-event-booking` also changes its receipt, but
-changing the receipt with `update-receipt` leaves the booking as it was, so the two then disagree.
-Keep `update-receipt` for the `external_id` and for receipts with no booking behind them. A
-receipt's product id is not the event id, so find the booking from the event
-(`list-event-bookings-by-event`, whose rows carry `receipt_id`).
+**For an event payment, update the booking, not the receipt.** Changing a booking's status with
+`update-event-booking` also changes its receipt, but changing the receipt with `update-receipt`
+leaves the booking as it was, so the two then disagree. Keep `update-receipt` for the `external_id`
+and for receipts with no booking behind them. A receipt's product id is not the event id, so find
+the booking from the event (`list-event-bookings-by-event`, whose rows carry `receipt_id`).
 
 Useful checks: receipts with no linked order or membership (orphans), receipts where the payer name
 is missing, and periods with a receipt count that does not match the transaction count.
 
 **Watch out for blank names on donation receipts:** a receipt using a full-name variable comes out
 blank when the donation was made from a public page by someone who is not a member, as there is no
-member record to resolve. Using first-name and last-name variables separately avoids it. If an admin reports blank
-names on receipts, that is the likely cause.
+member record to resolve. Using first-name and last-name variables separately avoids it. If an admin
+reports blank names on receipts, that is the likely cause.
 
 ## Rules
 

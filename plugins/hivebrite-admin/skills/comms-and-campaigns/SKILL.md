@@ -64,9 +64,9 @@ The workflow:
 2. `create-emailing-campaign` with the subject and HTML content ready.
 3. Find the user list, or create it after a yes on its title, type and member count, and show its
    `users_count`.
-4. After a separate, explicit yes on the campaign, the list and the count,
-   `send-emailing-campaign` with the list's id in `recipients.user_list_ids`. Or hand over the back-office edit URL when the admin wants to review the design
-   there first.
+4. After a separate, explicit yes on the campaign, the list and the count, `send-emailing-campaign`
+   with the list's id in `recipients.user_list_ids`. Or hand over the back-office edit URL when the
+   admin wants to review the design there first.
 
 The back-office edit path follows this shape — note the route is `letter_emailings`, not `emailings`:
 
@@ -85,11 +85,11 @@ members of the community. Say so, so the admin can choose between a quick send a
 
 | Need | Tool | Notes |
 |---|---|---|
-| Mobile push to a segment | `create-push-notification` | Pass `user_ids` (your computed segment) or `user_list_id`, never both, a `url` on the community's own address, and an `Idempotency-Key` so a retry does not send twice. Only members with the app receive it (`has_mobile_devices` on `list-users`); the answer says, per member, whether it was scheduled ("Notification was scheduled") or not ("User has no device or browser to receive a push notification"): report both counts. It goes out at once and cannot be recalled: test it on your own member account first, then confirm the text and the recipient count. |
+| Mobile push to a segment | `create-push-notification` | Pass `user_ids` (your computed segment) or `user_list_id`, never both, a `url` on the community's own address, and an `Idempotency-Key` so a retry does not send twice. Only members with a device or browser registered for push receive it (`has_mobile_devices` on `list-users` shows the mobile app only); the answer says, per member, whether it was scheduled ("Notification was scheduled") or not ("User has no device or browser to receive a push notification"): report both counts. It goes out at once and cannot be recalled: test it on your own member account first, then confirm the text and the recipient count. |
 | Invitation email | `notify-user` | Re-sends the member the community's standard **invitation email** (to join or activate their account). Its only choice is which address (`recipient_type`); it takes **no title or message of your own**, so it is not a way to tell someone something, and never a replacement for a campaign. |
 | Message to fellow admins | `create-admin-notification` | A back-office notification with a title, a message and an optional link (for example the campaign's edit URL), to admins from `list-admins`. Each call notifies again. Some communities do not have admin notifications switched on: the call then answers "Admin notifications are not enabled for this network", so send the message another way and say so. |
 | News article | `create-news-post` | Editorial, persistent, linkable — the organization's voice. |
-| Email categories | `list-emailing-categories`, `create-emailing-category`, `update-emailing-category` | Create and rename the categories campaigns are filed under: check the list for a duplicate first, confirm the name, and before a rename keep the current name in a local backup file so it can be restored. Filing a campaign under one is done in the back office: leave `network_categories` out of `create-emailing-campaign` and `update-emailing-campaign`, which refuse it. |
+| Email categories | `list-emailing-categories`, `create-emailing-category`, `update-emailing-category` | Create and rename the categories campaigns are filed under: check the list for a duplicate first, confirm the name, and before a rename keep the current name in a local backup file so it can be restored. File a campaign under one with `network_categories` on `create-emailing-campaign` or `update-emailing-campaign` (see below). |
 | Delivery tracking | `list-email-deliveries` | After a send, whoever completed it. Query a short date window (a wide one is refused as too large) and narrow it with `campaign_id` or `status` (for example `bounced`); `per_page` is 5 to 25. There is no total, and `has_next_page` can say false on a full page: keep reading the next page until one comes back empty. |
 
 Not on this list: `create-post`. On the Admin MCP it publishes **in the name of the member in
@@ -118,8 +118,9 @@ the send (see "Recipients come from user lists").
   `email1and2and3`. The fallback chains matter for alumni communities where personal addresses change —
   `email1then2` tries the primary and falls back.
 - `topic_ids[]` — link to groups
-- `network_categories` — leave it out: the email category is set in the back office (see the
-  table above)
+- `network_categories` — the email category, sent as `{"categories": [{"id": 123}]}` with an id
+  from `list-emailing-categories`. The schema describes a single category object; send the list
+  shape. On `update-emailing-campaign` it replaces the current category.
 - `network_event_ids[]` — link to events. Use this for event comms so the campaign is associated with
   the event.
 - `display_invitation` — adds the invitation button (to join the community). It is **on** when left
@@ -136,6 +137,10 @@ page.
 
 The campaign is created with `sent_date` null, which is what makes it a draft and what
 `send-emailing-campaign` requires (`not_sent` state).
+
+**Images:** never put an image link read from a tool (a group cover, a news attachment) in
+`content`. Those links are signed and expire, so the image breaks after sending. The admin adds
+images in the back office's email builder, on the draft.
 
 ## No per-locale campaigns
 
@@ -160,13 +165,13 @@ a translation.
 ## Common jobs
 
 **Operational update to event participants** — "we changed the time". Get the people on that event
-with `list-event-attendees-by-event` (ticketed) or `list-event-rsvps-by-event` (RSVP, `state:
-attending`); read the event's `participation_type` first, as each tool refuses the other kind. Draft
-the campaign linked via `network_event_ids`, with `display_invitation: false`, and hand off the send.
-For attendees with the mobile app, a push to their member ids completes fully; say who it will miss.
-**External guests** (rows with no member) can be reached by neither a push nor a user list: hand
-their email addresses to the admin. **Lead with the change, not with pleasantries** — this is the one case where
-brevity matters most.
+with `list-event-attendees-by-event` (ticketed) or `list-event-rsvps-by-event` (RSVP,
+`state: attending`); read the event's `participation_type` first, as each tool refuses the other
+kind. Draft the campaign linked via `network_event_ids`, with `display_invitation: false`, and hand
+off the send. For attendees with the mobile app, a push to their member ids completes fully; say who
+it will miss. **External guests** (rows with no member) can be reached by neither a push nor a user
+list: hand their email addresses to the admin. **Lead with the change, not with pleasantries** —
+this is the one case where brevity matters most.
 
 **Welcome sequence for new joiners** — segment with `created_at is_in_last_n_days` (see
 `member-segmentation`), then draft. Include one group to join and one upcoming event, so the welcome

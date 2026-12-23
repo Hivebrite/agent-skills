@@ -55,17 +55,18 @@ keeps the feed date when `feedable_at` is omitted).
 
 **Sequencing rule:** a `tickets`-mode event cannot be published without a ticket — `422`.
 
-**Points to know:** `duplicate-network-event` copies the registration questions linked to the
-copy's own tickets and add-ons; cancelling an event discards its tickets and add-ons, so a cancelled
-copy's questions show no links · `list-events` with `status: cancelled` leaves out events cancelled before they
-were published: to count cancellations, read `status` on the rows yourself · publishing a cancelled
-event is refused ("This event cannot be published yet"), and a cancellation is final.
+**Points to know:** `duplicate-network-event` copies the registration questions linked to the copy's
+own tickets and add-ons; cancelling an event discards its tickets and add-ons, so a cancelled copy's
+questions show no links · `list-events` with `status: cancelled` leaves out events cancelled before
+they were published: to count cancellations, read `status` on the rows yourself · publishing a
+cancelled event is refused ("This event cannot be published yet"), and a cancellation is final.
 
 See the `event-lifecycle` skill for the full workflow.
 
 ## Members and users — strong coverage
 
-Read, create, update, activate. **Bulk tools exist and should be preferred.** There are thirteen, and they behave in three different ways:
+Read, create, update, activate. **Bulk tools exist and should be preferred.** There are thirteen,
+and they behave in three different ways:
 
 | Tool | Items per call | If one item fails |
 |---|---|---|
@@ -85,9 +86,8 @@ error does not say which row failed: split the batch to find it.
 
 **No bulk tool exists** for `update-news-post`, `update-group`, `create-membership`,
 `cancel-membership`, `terminate-membership`, `renew-membership`, `create-opportunity` or
-`renew-opportunity`.
-Many records means one call each: say what the loop will cost, agree a batch size with the admin,
-and pace it under the rate limit.
+`renew-opportunity`. Many records means one call each: say what the loop will cost, agree a batch
+size with the admin, and pace it under the rate limit.
 
 Also experiences, educations, postal addresses, custom attributes, notification settings,
 engagement scores. To look a member up by email use `find-user`; `get-user` does not take an email.
@@ -101,14 +101,15 @@ id **or** by email.
 **Ids on profile records.** The "user-" education and experience tools (`create-user-education`,
 `list-user-experiences` and the bulk creates) take the member's id as `id`; `update-education`,
 `update-experience`, `get-education` and `get-experience` take the record's id, and name the school
-`school` where the "user-" tools say `school_name` (`create-education` also takes the member
-as `user_id` in the body and the field of study as free text). Pass a field of study by name
+`school` where the "user-" tools say `school_name` (`create-education` also takes the member as
+`user_id` in the body and the field of study as free text). Pass a field of study by name
 (`field_of_study_name`); `list-field-of-studies` is one unpaginated answer of thousands of entries,
 too large for a session. That list is shared by every Hivebrite community, and
 `create-field-of-study` adds to it for all of them: create one only when it is confirmed missing.
-**Custom select values**, single-choice ones included, are written as a list holding the exact option (`["Alumni"]`); a plain string or another case saves the field empty while
-answering success. **Notification settings** change one member per call
-(`update-user-notification-settings`, keys under `preferences`); there is no bulk tool.
+**Custom select values**, single-choice ones included, are written as a list holding the exact
+option (`["Alumni"]`); a plain string or another case saves the field empty while answering success.
+**Notification settings** change one member per call (`update-user-notification-settings`, keys
+under `preferences`); there is no bulk tool.
 
 `list-users` with `full_profile` returns every custom field and makes each row several times
 heavier. Leave it off unless the question needs custom fields.
@@ -119,15 +120,15 @@ field the list does not return. The same goes for per-member loops such as
 `list-memberships` with one `user_id` at a time: page the network-wide list once and
 match on ids.
 
-**Done outside the tools:** no server-side filter or aggregation on free-text custom fields · field-level data-access
-restrictions configured on an admin role are **not applied by the API**, so a scoped admin may see
-fields through the MCP that the back office would hide from them. Relevant for networks with
-strict field-level data policies · **custom-field conditions in `list-users`
+**Done outside the tools:** no server-side filter or aggregation on free-text custom fields ·
+field-level data-access restrictions configured on an admin role are **not applied by the API**, so
+a scoped admin may see fields through the MCP that the back office would hide from them. Relevant
+for networks with strict field-level data policies · **custom-field conditions in `list-users`
 `advanced_search_query` are ignored**: a `customizable_attributes.<name>` condition returns
 everyone, as if there were no filter. Use `search-users` for those: its filters, custom fields
-included, come from `list-user-search-filters` · **no location filter**: `live_location.country` returns no one · no field records whether
-an invitation email was sent · **no full export**: "export all members" belongs in the back-office
-export, not in a walk through `list-users`.
+included, come from `list-user-search-filters` · **no location filter**: `live_location.country`
+returns no one · no field records whether an invitation email was sent · **no full export**: "export
+all members" belongs in the back-office export, not in a walk through `list-users`.
 
 **Groups:** every group row carries `member_count` · `list-group-members` and
 `list-group-prospects` read one group's roster, with `joined_at` · `add-group-members` (up to
@@ -174,7 +175,8 @@ month-over-month "returning members" figure therefore cannot be rebuilt afterwar
 - A date window is **not allowed with `scope: Topic`** — returns `400` (*"You can't scope at group level
   with start_date and end_date"*).
 - **`scope: Topic` takes no group.** It returns every member's score in every group in one
-  unpaginated answer, with `topic_id` and no rank: about 500 rows for 15 groups. Treat it as unusable for a one-group question.
+  unpaginated answer, with `topic_id` and no rank: about 500 rows for 15 groups. Treat it as
+  unusable for a one-group question.
 - **`scope: Network` has no limit either.** The all-time ranking lists every ranked member in one
   answer (hundreds of rows); always pass a date window.
 - It returns `user_id`, rank and score — **no names**. Join with one `list-users` call filtered on
@@ -183,8 +185,8 @@ month-over-month "returning members" figure therefore cannot be rebuilt afterwar
 - **The envelope is `{"rankings": [...]}`** — not the usual `{data, pagination}`. There is no
   `pagination.total`, so the count trick does not apply here.
 - **When the module is off or has no data it returns `{"rankings": []}` — success, not an error.**
-  This is easy to miss: code that only handles an error path will present "no
-  engaged members" as a finding when the truth is "engagement scoring isn't producing data here."
+  This is easy to miss: code that only handles an error path will present "no engaged members" as a
+  finding when the truth is "engagement scoring isn't producing data here."
 
 **Always treat an empty `rankings` array as "unavailable", not "zero".** Say so, then fall back to
 counting authorship from `list-posts` over a window, and label it as a proxy. Comments are costly to
@@ -198,40 +200,39 @@ usage introspection · dedicated numeric aggregate endpoints.
 
 ## Communications — email campaigns and the user lists they go to
 
-Email campaigns (`emailing` in the tools): `create-emailing-campaign` creates a **draft**. `subject` is required; `content` is HTML. You can
-link events (`network_event_ids`) and groups (`topic_ids`), and choose which email field to use via
-`which_user_email`. Recipients are **not** set at creation.
+Email campaigns (`emailing` in the tools): `create-emailing-campaign` creates a **draft**. `subject`
+is required; `content` is HTML. You can link events (`network_event_ids`) and groups (`topic_ids`),
+and choose which email field to use via `which_user_email`. Recipients are **not** set at creation.
 
-**Recipients:** `send-emailing-campaign` takes the user lists in `recipients.user_list_ids`. User lists are read with
-`list-user-lists` and `get-user-list` (`users_count`) and created with `create-user-list`: a static
-list from `user_ids` (up to 1,000, then `add-user-list-users`, or `bulk-update-user-list-users` up to
-10,000 or from a `query`), or a dynamic list from a `search-users` query. To read a list's members,
-call `search-users` with `{field: user_list_ids, operator: is_one_of, value: [list id]}`.
+**Recipients:** `send-emailing-campaign` takes the user lists in `recipients.user_list_ids`. User
+lists are read with `list-user-lists` and `get-user-list` (`users_count`) and created with
+`create-user-list`: a static list from `user_ids` (up to 1,000, then `add-user-list-users`, or
+`bulk-update-user-list-users` up to 10,000 or from a `query`), or a dynamic list from a
+`search-users` query. To read a list's members, call `search-users` with
+`{field: user_list_ids, operator: is_one_of, value: [list id]}`.
 
 The workflow: build the segment, draft the campaign with subject and content ready, put the segment
 on a user list, show its count, and send after an explicit yes (see `comms-and-campaigns`). **Say
-how the send goes out before drafting**, not after. A manually pasted raw-email list does not resolve personalization variables like
-`%{First_Name}` — only real user-record recipients do.
+how the send goes out before drafting**, not after. A manually pasted raw-email list does not
+resolve personalization variables like `%{First_Name}` — only real user-record recipients do.
 
 The community's email templates are read with `list-email-templates` and `get-email-template`
 (the `%{Key}` variables a design expects).
 
 Also available: `create-push-notification` (to `user_ids` or a saved `user_list_id`),
 `list-email-deliveries` for post-send tracking, and `notify-user`, which sends the member an
-**invitation email** to the community. It is an email, not an in-app or push notification, and not
-a message: its only input is which email address to use (`recipient_type`), and it has no message
-body. Campaigns created over MCP show the
-invitation block by default (`display_invitation`); turn it off if the campaign is not an
-invitation. `list-emailing-campaigns` lists the oldest first. `list-email-deliveries` refuses a
-date window that is too wide, and takes 5 to 25 rows a page: query a short window and narrow it
-with `campaign_id`. Its pagination carries `has_next_page` but no total, and `has_next_page` can be false on a full
-page while the next page still has rows: keep reading until a page comes back empty, then count the
-rows.
+**invitation email** to the community. It is an email, not an in-app or push notification, and not a
+message: its only input is which email address to use (`recipient_type`), and it has no message
+body. Campaigns created over MCP show the invitation block by default (`display_invitation`); turn
+it off if the campaign is not an invitation. `list-emailing-campaigns` lists the oldest first.
+`list-email-deliveries` refuses a date window that is too wide, and takes 5 to 25 rows a page: query
+a short window and narrow it with `campaign_id`. Its pagination carries `has_next_page` but no
+total, and `has_next_page` can be false on a full page while the next page still has rows: keep
+reading until a page comes back empty, then count the rows.
 
 **Email categories:** `list-emailing-categories`, `create-emailing-category` and
-`update-emailing-category` work. Filing a campaign under one is a back-office step:
-`network_categories` on `create-emailing-campaign` / `update-emailing-campaign` is refused in every
-shape tried, and responses return it as `{categories: []}`.
+`update-emailing-category` work. A campaign is filed under one with `network_categories` on
+`create-emailing-campaign` / `update-emailing-campaign`, sent as `{"categories": [{"id": 123}]}`.
 
 **Admin notifications:** `create-admin-notification` (title, message, optional link) can be
 switched off for a community; it then answers 403 "Admin notifications are not enabled for this
@@ -240,7 +241,8 @@ network".
 **Push answer:** a member without the app comes back with `success: false` and "User has no device
 or browser to receive a push notification" in a 200 answer.
 
-**Done outside the tools:** no per-locale writes on campaigns. "Translating" a campaign means creating a second one.
+**Done outside the tools:** no per-locale writes on campaigns. "Translating" a campaign means
+creating a second one.
 
 ## Content — works, with authoring caveats
 
@@ -267,19 +269,21 @@ cover, attachments, categories and groups. `create-news-category` defaults to
 returns a view count. `list-comments` spells parent types `forums_discussion` /
 `communications_news`; `list-content-comments` uses `forum_discussion` / `news`.
 
-**Done outside the tools:** content is written as **raw HTML**, not through the page or email builder — builder
-(drag-and-drop) documents do not round-trip cleanly, so editing one through the MCP is risky ·
-no per-locale writes on **group descriptions** · no bulk translate.
+**Done outside the tools:** content is written as **raw HTML**, not through the page or email
+builder — builder (drag-and-drop) documents do not round-trip cleanly, so editing one through the
+MCP is risky · no per-locale writes on **group descriptions** · no bulk translate.
 
-**Translation coverage:** a missing locale falls back silently to the default language when you
-read one locale. `get-news-post` and `get-event` take `include_all_locales: true`, which returns
-every language that exists, so coverage of news and events can be checked item by item. For other content (custom pages, groups) it is still not discoverable: say so
-rather than producing a confident wrong list.
+**Translation coverage:** a missing locale falls back silently to the default language when you read
+one locale. `get-news-post` and `get-event` take `include_all_locales: true`, which returns every
+language that exists, so coverage of news and events can be checked item by item. For other content
+(custom pages, groups) it is still not discoverable: say so rather than producing a confident wrong
+list.
 
 ## Groups (called "topics" in the API) — good coverage
 
 Groups, members and prospects, membership types, categories, group projects. Note the naming: the
-API and several tool parameters say **topic** where the product says **group** (`parent_id`, `topic_ids`, `scope: Topic`).
+API and several tool parameters say **topic** where the product says **group** (`parent_id`,
+`topic_ids`, `scope: Topic`).
 
 **Creating a group:** `create-group` takes a flat body where only `name` is required; the group
 starts **unpublished** and open. `access` is `open`, `private` (members ask to join) or `closed`
@@ -288,8 +292,8 @@ starts **unpublished** and open. `access` is `open`, `private` (members ask to j
 
 **`create-group-follower` is the old name for adding a member:** it makes the person a full
 **member**, even in a group that asks for a join request (the request is skipped), sends no welcome
-email and answers with an empty body. Use `add-group-members` (one group at a time). There is no separate way to follow a
-group.
+email and answers with an empty body. Use `add-group-members` (one group at a time). There is no
+separate way to follow a group.
 
 **Group leaders:** on some communities every group admin's `managed_topic_ids` is empty, so who
 leads which group cannot be read from `list-admins`.
@@ -372,12 +376,13 @@ community admin prepares the list, or sends the campaign.
   as `id`. Matching modes are `user_selected` and `admin_assigned`, and **a program's matching mode
   and group cannot be changed after creation** — settle them before creating.
 
-**Done outside the tools:** no translation infrastructure for mentoring programs at all (plain text columns, not
-translatable through any channel) · no payment or refund processing · deleting a membership or a
-membership type, the offline payment document, add-on pictures and the checkout donations headline
-are set in the back office · donation campaigns carry no start or end dates · a relationship that
-reads pending in an `admin_assigned` program is handled in the back office · declining a mentee's
-application is done in the back office (mentors have `decline-mentoring-program-mentor`).
+**Done outside the tools:** no translation infrastructure for mentoring programs at all (plain text
+columns, not translatable through any channel) · no payment or refund processing · deleting a
+membership or a membership type, the offline payment document, add-on pictures and the checkout
+donations headline are set in the back office · donation campaigns carry no start or end dates · a
+relationship that reads pending in an `admin_assigned` program is handled in the back office ·
+declining a mentee's application is done in the back office (mentors have
+`decline-mentoring-program-mentor`).
 
 **Points to know:**
 
@@ -478,12 +483,12 @@ accounts a group can use; `limit` and `offset`). Receipts carry no currency.
 **Receipts cover online checkout and back-office donations.** Donations, memberships and manual
 transactions recorded through the assistant have no receipt, so a revenue total for those streams
 comes from the module itself (`list-donation-orders`, and `list-memberships`, whose rows carry each
-membership's price and amount paid). `update-manual-transaction` (`currency_id` is an id from `list-currencies`) sets the
-amount to 0 when `price` is left out: always resend `price`, `currency_id` and the method, then
-check it in `list-membership-manual-transactions`.
+membership's price and amount paid). `update-manual-transaction` (`currency_id` is an id from
+`list-currencies`) sets the amount to 0 when `price` is left out: always resend `price`,
+`currency_id` and the method, then check it in `list-membership-manual-transactions`.
 
-**Done outside the tools:** no charging, no refunding, no payment retries. Money movement is back office plus gateway.
-Failed recurring donations do **not** auto-retry.
+**Done outside the tools:** no charging, no refunding, no payment retries. Money movement is back
+office plus gateway. Failed recurring donations do **not** auto-retry.
 
 ## The data model — fully readable, and the key to segmentation
 
@@ -491,24 +496,23 @@ Failed recurring donations do **not** auto-retry.
 `{"fields": [...]}`) with `name`, `display_name`, `type`, `options`, `customizable`, `read_only`.
 
 **This is how you resolve a display name to an API name, and it prevents a whole class of silent
-failure.** "Cluster" is filtered as `sub_network_ids` in `advanced_search_query`,
-"Citizenship(s)" is `nationalities`, "X profile URL" is `twitter`. An unknown field in `advanced_search_query` fails silently, so guessing produces an
-empty result that looks like a finding.
+failure.** "Cluster" is filtered as `sub_network_ids` in `advanced_search_query`, "Citizenship(s)"
+is `nationalities`, "X profile URL" is `twitter`. An unknown field in `advanced_search_query` fails
+silently, so guessing produces an empty result that looks like a finding.
 
 `list-customizable-attributes` spans **17 entity types** via `customized_type`; for `ne_event`,
-`ne_ticket`, `bizopp` and `bizopp_kind_config`, pass `customizable_id` to get one record's attributes.
-For opportunity custom fields, `list-opportunity-custom-attributes` gives each field with the
-categories whose form shows it.
-Without it the call is not refused but returns every event's (or ticket's) questions network-wide,
-and with no filter at all it returns every type at once. Custom fields carry generated API names
-(`_1a2b3c4d__Member_type` style), named in an advanced search in three parts, `customizable_attributes.<type>.<name>`
-(`<type>` is `select`, `double_select`, `decimal`, `date`, `boolean` or `text`, as
-`list-user-data-fields` gives it). The two-part form the tool's description shows
-(`customizable_attributes.<name>`) is dropped without an error and the unfiltered total comes back,
-so compare a custom-field count with the unfiltered total before trusting it; custom select `options` are plain strings, where
-predefined select fields give `{label, value}` pairs. Values read back in two shapes: a member's
-`custom_attributes` is a list of `{id, name, type, value}` objects, an education's is a plain
-`{name: value}` map.
+`ne_ticket`, `bizopp` and `bizopp_kind_config`, pass `customizable_id` to get one record's
+attributes. For opportunity custom fields, `list-opportunity-custom-attributes` gives each field
+with the categories whose form shows it. Without it the call is not refused but returns every
+event's (or ticket's) questions network-wide, and with no filter at all it returns every type at
+once. Custom fields carry generated API names (`_1a2b3c4d__Member_type` style), named in an advanced
+search in three parts, `customizable_attributes.<type>.<name>` (`<type>` is `select`,
+`double_select`, `decimal`, `date`, `boolean` or `text`, as `list-user-data-fields` gives it). The
+two-part form the tool's description shows (`customizable_attributes.<name>`) is dropped without an
+error and the unfiltered total comes back, so compare a custom-field count with the unfiltered total
+before trusting it; custom select `options` are plain strings, where predefined select fields give
+`{label, value}` pairs. Values read back in two shapes: a member's `custom_attributes` is a list of
+`{id, name, type, value}` objects, an education's is a plain `{name: value}` map.
 
 Custom fields are created per entity (`create-user-customizable-attribute`,
 `create-education-customizable-attribute` and so on). The experience ones
@@ -523,11 +527,11 @@ cannot be filtered or aggregated server-side, ever.
 
 `get-network-settings` returns only id, title, clusters and user lists (with `user_count`).
 
-**Done outside the tools:** no `update-network-settings` tool · locale configuration is not exposed, so adding or
-retiring an available language is back-office only · **no feature or plan availability endpoint**,
-so no tool says which modules are enabled for the network. That matters when a tool refuses: it can
-mean "module is off for this network" or "this admin lacks the permission". Say both are possible
-rather than guessing.
+**Done outside the tools:** no `update-network-settings` tool · locale configuration is not exposed,
+so adding or retiring an available language is back-office only · **no feature or plan availability
+endpoint**, so no tool says which modules are enabled for the network. That matters when a tool
+refuses: it can mean "module is off for this network" or "this admin lacks the permission". Say both
+are possible rather than guessing.
 
 ## Governance — good
 
@@ -536,13 +540,13 @@ with `403 forbidden_entitlement`, `required_entitlement: audit_log`, so check ac
 on it), approvals (list, get, approve, reject, link), admins, roles,
 `list-deleted-records`, trusted external domains (add, list, and `remove-trusted-external-domain`).
 
-`list-audit-logs` is on the newer API: dates are ISO 8601 in `created_at_from` / `created_at_until`; filters are lists (`actor_types`,
-`actor_ids`, `actor_emails`, `actions`, `resource_types` with `resource_ids`, `group_ids`,
-`surfaces`); page with `page_size` (up to 100) and pass the previous page's `end_cursor` as
-`after` until `has_next_page` is false. Free text in a date
-("last week") is refused, but a bare date and a slashed date (`01/11/2026`) are accepted silently,
-so always send the full `2026-11-01T00:00:00Z` form. Actions include named verbs beyond
-create/update/delete ("login", "approve", "notify", "join_group", "show_profile", "search").
+`list-audit-logs` is on the newer API: dates are ISO 8601 in `created_at_from` / `created_at_until`;
+filters are lists (`actor_types`, `actor_ids`, `actor_emails`, `actions`, `resource_types` with
+`resource_ids`, `group_ids`, `surfaces`); page with `page_size` (up to 100) and pass the previous
+page's `end_cursor` as `after` until `has_next_page` is false. Free text in a date ("last week") is
+refused, but a bare date and a slashed date (`01/11/2026`) are accepted silently, so always send the
+full `2026-11-01T00:00:00Z` form. Actions include named verbs beyond create/update/delete ("login",
+"approve", "notify", "join_group", "show_profile", "search").
 
 `list-deleted-records` covers members, experiences, educations and organizations only; deletions of
 anything else (posts, opportunities, projects) appear only in the audit log under `actions: delete`.
@@ -557,20 +561,19 @@ email in `list-admins` and read the type there.
 
 What a member can do for themselves: post, comment, react, vote, RSVP, join groups, follow members, bookmark.
 
-**Who acts:** the User MCP is also the admin's surface for everything they do **as themselves**
-in the community. Engagement exists only here (`react-to-content`, `remove-reaction`,
-`create-poll`, `vote-poll`, `create-story`, `comment-on-story`, `create-bookmark`,
-`follow-forum-discussion`, `follow-member`, `reply-to-admin-event`, `join-admin-event-waitlist`, `join-group`,
+**Who acts:** the User MCP is also the admin's surface for everything they do **as themselves** in
+the community. Engagement exists only here (`react-to-content`, `remove-reaction`, `create-poll`,
+`vote-poll`, `create-story`, `comment-on-story`, `create-bookmark`, `follow-forum-discussion`,
+`follow-member`, `reply-to-admin-event`, `join-admin-event-waitlist`, `join-group`,
 `request-to-join-group`, `create-user-event`). The Admin MCP's nearest tools act for **someone
-else**: `create-event-rsvp` and `bulk-create-event-rsvps` register a member,
-`add-group-members` places members in a group, `create-poll-on-behalf` creates a poll for a member.
-Use them only when the admin explicitly asks to act for other members. When the User MCP is not
-connected, invite the admin to add the Hivebrite User connector for the same community and sign in
-with their own member login, then ask again; draft the content meanwhile, and never fall back to
-the admin tool with the admin's own `user_id`.
-`create-post` works for members, `vote-poll` replaces an earlier vote, `create-poll` attaches to a
-post or forum discussion the member authored (create that first), and `create-forum-discussion`
-takes `suppress_notifications`.
+else**: `create-event-rsvp` and `bulk-create-event-rsvps` register a member, `add-group-members`
+places members in a group, `create-poll-on-behalf` creates a poll for a member. Use them only when
+the admin explicitly asks to act for other members. When the User MCP is not connected, invite the
+admin to add the Hivebrite User connector for the same community and sign in with their own member
+login, then ask again; draft the content meanwhile, and never fall back to the admin tool with the
+admin's own `user_id`. `create-post` works for members, `vote-poll` replaces an earlier vote,
+`create-poll` attaches to a post or forum discussion the member authored (create that first), and
+`create-forum-discussion` takes `suppress_notifications`.
 
 **Points to know:**
 

@@ -36,11 +36,11 @@ the user has not already said):
 ## Step 1 — Gather, with a strict call budget
 
 Aim for **about a dozen tool calls** for a standard briefing compared with the previous window
-(twelve calls cover the six core sections over two weeks; the news, campaign and bounce rows are
-for a communications briefing, or when the admin asks).
-Set the page size explicitly on every one: `per_page` (25 at most — a larger page is refused) on most tools, `limit` on
-`list-forum-discussions` and `list-events` (they page with `limit` and `offset`).
-Skip any section the user did not ask for — a briefing nobody reads is pure cost.
+(twelve calls cover the six core sections over two weeks; the news, campaign and bounce rows are for
+a communications briefing, or when the admin asks). Set the page size explicitly on every one:
+`per_page` (25 at most — a larger page is refused) on most tools, `limit` on
+`list-forum-discussions` and `list-events` (they page with `limit` and `offset`). Skip any section
+the user did not ask for — a briefing nobody reads is pure cost.
 
 | Section | Tool | Discipline |
 |---|---|---|
@@ -61,10 +61,10 @@ Skip any section the user did not ask for — a briefing nobody reads is pure co
    in one call: `list-users` with `user_ids` set to them. To exclude admins, match on email as well as
    id: many admin accounts are not linked to a member (`list-admins` shows `user.id` empty), and the
    same person often ranks under their member account.
-2. **Engagement rankings are community-wide.** `scope: "Topic"` takes no group: it returns
-   every member's score in every group at once, unranked, in one unpaginated answer (about 500 rows
-   for 15 groups), and a date window with it is refused.
-   For a group-scoped briefing, leave out the engagement-movers section and say why, rather than calling it.
+2. **Engagement rankings are community-wide.** `scope: "Topic"` takes no group: it returns every
+   member's score in every group at once, unranked, in one unpaginated answer (about 500 rows for 15
+   groups), and a date window with it is refused. For a group-scoped briefing, leave out the
+   engagement-movers section and say why, rather than calling it.
 3. **When Engagement Scoring is not enabled, the answer is `{"rankings": []}`: a success, not an error.**
    Leave out the engagement-movers section and say engagement scoring has no data for this community.
    Do **not** report "no risers this week", which reads as a finding about the members.
@@ -98,12 +98,12 @@ members whose **latest** sign-in falls after a date; it keeps no history. So:
   `campaign_id`, once with `status: opened` and once with `status: clicked`. This tool gives no
   total and takes `per_page` from 5 to 25: use 25 and keep reading the next page until one comes
   back empty (`has_next_page` can say false on a full page), then count the rows (each row is one
-  recipient's delivery, so the count is exact). If the call is refused as
-  too large, add `start_date` and `end_date` around the send. Opens and clicks are signals that
-  the email was read, not the result; report them as such. What the email led members to do
-  (register for the event it promoted, renew) is read from those records for the clickers.
-  Sign-ins cannot show it (a "signed in since the send" figure, compared with one recorded before,
-  is a coincidence in time, not proof of cause).
+  recipient's delivery, so the count is exact). If the call is refused as too large, add
+  `start_date` and `end_date` around the send. Opens and clicks are signals that the email was read,
+  not the result; report them as such. What the email led members to do (register for the event it
+  promoted, renew) is read from those records for the clickers. Sign-ins cannot show it (a "signed
+  in since the send" figure, compared with one recorded before, is a coincidence in time, not proof
+  of cause).
 - Total members is `list-users` with `per_page: 1` and no filter; members with an activated account
   add a `confirmed_at` `is_not_empty` condition. Say which one you report.
 

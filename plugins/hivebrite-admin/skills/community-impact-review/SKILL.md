@@ -79,8 +79,8 @@ check-in (Play 2), not from a fresh list of activity.
 - **Lead with the outcomes**, grouped by area:
   - *Organization outcome*: revenue, retention, funds raised.
   - *Admin gain*: time or effort saved for the team running the community.
-  - *Member value*: what members got: connections, jobs, learning, support.
-  Each line: the number, the starting value, today's value, the period, the source.
+  - *Member value*: what members got: connections, jobs, learning, support. Each line: the number,
+  the starting value, today's value, the period, the source.
 - **Then the signals**, one short line: posts, event registrations, campaign opens. They show that
   things are moving; they are never the headline.
 - **Then what is not proven**: goals with no starting value, numbers the tools cannot measure, and

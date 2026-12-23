@@ -56,11 +56,11 @@ member post goes through: what the member sees, the notifications they receive.
 
 Engagement exists **only** on the User MCP, acting as the person signed in: `react-to-content`,
 `remove-reaction`, `create-poll`, `vote-poll`, `create-story`, `comment-on-story`,
-`create-bookmark`, `follow-forum-discussion`, `follow-member`, `reply-to-admin-event`, `join-admin-event-waitlist`,
-`join-group`, `request-to-join-group`, `create-user-event`. Their nearest Admin MCP relatives act
-on **someone else's** behalf and are not substitutes: `create-event-rsvp` and
-`bulk-create-event-rsvps` register a member, `add-group-members` places members in a group,
-`create-poll-on-behalf` creates a poll for a member.
+`create-bookmark`, `follow-forum-discussion`, `follow-member`, `reply-to-admin-event`,
+`join-admin-event-waitlist`, `join-group`, `request-to-join-group`, `create-user-event`. Their
+nearest Admin MCP relatives act on **someone else's** behalf and are not substitutes:
+`create-event-rsvp` and `bulk-create-event-rsvps` register a member, `add-group-members` places
+members in a group, `create-poll-on-behalf` creates a poll for a member.
 
 | The admin, as themselves | User MCP tool | Admin MCP tool, for someone else only |
 |---|---|---|
@@ -86,14 +86,13 @@ front-office action work, that is the signal you are on the wrong connector.
 
 ## The user surface is narrower — and growing
 
-The User MCP exposes 80 tools (the Admin MCP 286): the feed (posts with
-`create-post` and `update-post`), news, stories, comments, reactions, polls, bookmarks, events
-(browse, RSVP, waitlist, create their own), groups (browse, join, request to join), the member
-directory (`search-members`, `get-member-profile`), the forum, the media library, opportunities
-(including applying), notifications, file uploads (`presign-upload`) and connection suggestions.
-It has no `get-mcp-context`: use `get-my-profile` to confirm
-who is signed in. The member surface is still being built out, so more member actions will move onto
-it over time.
+The User MCP exposes 80 tools (the Admin MCP 286): the feed (posts with `create-post` and
+`update-post`), news, stories, comments, reactions, polls, bookmarks, events (browse, RSVP,
+waitlist, create their own), groups (browse, join, request to join), the member directory
+(`search-members`, `get-member-profile`), the forum, the media library, opportunities (including
+applying), notifications, file uploads (`presign-upload`) and connection suggestions. It has no
+`get-mcp-context`: use `get-my-profile` to confirm who is signed in. The member surface is still
+being built out, so more member actions will move onto it over time.
 
 Two consequences for how you work:
 
@@ -109,9 +108,9 @@ Two consequences for how you work:
 
 ## When a connector is missing
 
-If a task needs the User MCP and only the Admin MCP is connected, **say which connector is
-missing** and invite the admin to add it. Don't switch to the nearest admin tool first: the User MCP acts through the admin's own member
-session, which is what was asked.
+If a task needs the User MCP and only the Admin MCP is connected, **say which connector is missing**
+and invite the admin to add it. Don't switch to the nearest admin tool first: the User MCP acts
+through the admin's own member session, which is what was asked.
 
 Make the invitation one short, friendly step:
 
@@ -135,8 +134,8 @@ are about to touch.
 
 - Call `get-mcp-context` once at the start of a session (Admin MCP only). It returns the
   environment, the network, the connection scope, the authenticated user and `server_time`, the
-  current date and time in UTC: take "today" from it, never assume it.
-  It is cheap — prefer it to heavier calls.
+  current date and time in UTC: take "today" from it, never assume it. It is cheap — prefer it to
+  heavier calls.
 - Call it again whenever the user names a different network or environment, or whenever you are
   unsure.
 - **If the user names a network that could exist in more than one connected environment, or names
@@ -159,5 +158,4 @@ no delete tool (apart from removing a trusted domain), so the cost of writing to
 is not recoverable in the conversation.
 
 Disconnecting an assistant does not cut it off at once: its current access keeps working until it
-expires. Say so when an
-admin disconnects in order to stop access: it is not immediate.
+expires. Say so when an admin disconnects in order to stop access: it is not immediate.

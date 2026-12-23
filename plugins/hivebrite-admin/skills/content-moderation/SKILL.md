@@ -61,16 +61,17 @@ update reverses it (`hivebrite-getting-started` Step 3 rule 1).
 
 ## Reading comments — the parent addressing model
 
-`list-content-comments` requires **both** `parent_type` and `parent_id`. It is scoped to one piece of
-content; there is no community-wide comment feed. A parent that no longer exists answers "The parent
-could not be found". Each comment carries the author as `user_id` only: resolve
-names with `get-user`.
+`list-content-comments` requires **both** `parent_type` and `parent_id`. It is scoped to one piece
+of content; there is no community-wide comment feed. A parent that no longer exists answers "The
+parent could not be found". Each comment carries the author as `user_id` only: resolve names with
+`get-user`.
 
 **To find recent comments across the community, use the audit log.** `list-audit-logs` with
 `resource_types: comment`, `actions: create`, a `created_at_from` date and, to narrow to one kind of
-content, `parent_types` (for example `news`, `post`, `forum_discussion`, `admin_event`) lists every new
-comment with its author, its parent's id and the surface it came from, newest first. Then read the text with `list-content-comments` on that parent. It also
-shows comments already removed (`action: delete`).
+content, `parent_types` (for example `news`, `post`, `forum_discussion`, `admin_event`) lists every
+new comment with its author, its parent's id and the surface it came from, newest first. Then read
+the text with `list-content-comments` on that parent. It also shows comments already removed
+(`action: delete`).
 
 **The audit log is the Audit log add-on.** `list-audit-logs` is available to communities that have
 purchased it, and it takes the admin's audit-log permission. Check once with a small call
@@ -91,9 +92,9 @@ Note the breadth — **comments live on far more than posts.** Media center file
 projects and events all carry them, and they are checked less often. A moderation sweep that only
 looks at the live feed misses them.
 
-Pagination here uses **`limit` / `offset`** (up to 100), not `page` / `per_page` — like the other newer
-tools (forum, events, news), and unlike the older ones. Replies are embedded per comment, controlled by `replies_limit` (default 10,
-`-1` for all), `replies_sort_by`, `replies_sort_order`.
+Pagination here uses **`limit` / `offset`** (up to 100), not `page` / `per_page` — like the other
+newer tools (forum, events, news), and unlike the older ones. Replies are embedded per comment,
+controlled by `replies_limit` (default 10, `-1` for all), `replies_sort_by`, `replies_sort_order`.
 
 Each comment carries `reactions_count`, `replies_count` and any attached uploads.
 

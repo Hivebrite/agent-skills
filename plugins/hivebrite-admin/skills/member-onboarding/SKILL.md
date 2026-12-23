@@ -80,9 +80,9 @@ admin's enable/disable switch. They are unrelated, and reporting one as the othe
 member count.
 
 Now split the segment, because the right action differs. **No tool says whether an invitation was
-ever sent** (neither `get-user` nor `list-users` carries it), so ask the admin how these members were added (an import without invitations, a
-self-signup) and use `created_at` as the hint: a bulk of records created the same day is usually
-an import.
+ever sent** (neither `get-user` nor `list-users` carries it), so ask the admin how these members
+were added (an import without invitations, a self-signup) and use `created_at` as the hint: a bulk
+of records created the same day is usually an import.
 
 - **Probably never invited** (imported quietly). → Send one: `notify-user` sends the community's
   invitation email (choose the address with `recipient_type`). It carries no message of your own.
@@ -137,17 +137,17 @@ cheap win is to set `sso_identifier` and `live_location` in the import itself (s
 `member-data-operations`), so they can be activated directly later.
 
 **Check before calling**: `get-user` shows `sso_identifier` and `live_location`. When it is refused,
-the error names the first missing prerequisite (for example "User
-must have an SSO ID to be activated by admin"); pass that on rather than retrying. Use
-`list-user-data-fields` to see which fields are required, and `get-user` to see what the member
-actually has. Often the answer is: the member needs to activate through the normal
-invitation flow, and what they need is the invitation resent.
+the error names the first missing prerequisite (for example "User must have an SSO ID to be
+activated by admin"); pass that on rather than retrying. Use `list-user-data-fields` to see which
+fields are required, and `get-user` to see what the member actually has. Often the answer is: the
+member needs to activate through the normal invitation flow, and what they need is the invitation
+resent.
 
 ## Leak 3 — Activated but never engaged
 
 Members who confirmed and then did nothing. The first week decides whether someone becomes a
-contributor or an occasional visitor, so this has a **short shelf life** — run it weekly on a recent cohort or not
-at all.
+contributor or an occasional visitor, so this has a **short shelf life** — run it weekly on a recent
+cohort or not at all.
 
 Find them by combining activation with absence:
 
@@ -194,11 +194,11 @@ When the admin wants something repeatable:
 | 5 | Point at one upcoming event | `list-events`, then a push (`create-push-notification` with their `user_ids`) for app users |
 | 7 | Resend the invitation if still unactivated | `notify-user` |
 
-**`notify-user` resends the invitation email only.** It carries no welcome text, group suggestion
-or event link, so never promise a personal message through it. For a written welcome: a push
-reaches members with the mobile app, and a welcome email is an email campaign (`emailing`), drafted
-with `create-emailing-campaign` and sent to a user list of the new members (see
-`comms-and-campaigns`). Get a yes before creating the list (its title and the members on it) and another before each send.
+**`notify-user` resends the invitation email only.** It carries no welcome text, group suggestion or
+event link, so never promise a personal message through it. For a written welcome: a push reaches
+members with the mobile app, and a welcome email is an email campaign (`emailing`), drafted with
+`create-emailing-campaign` and sent to a user list of the new members (see `comms-and-campaigns`).
+Get a yes before creating the list (its title and the members on it) and another before each send.
 
 **Direct messages and automatic welcomes are set up outside the assistant.** A direct message
 from the admin's account is sent from the community, and an automatic message on sign-up is

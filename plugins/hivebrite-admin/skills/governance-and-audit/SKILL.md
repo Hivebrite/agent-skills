@@ -83,12 +83,12 @@ type on each record.
 
 **Actions are more than create, update and delete.** The log also holds reads ("read") and named
 actions such as "login", "approve", "notify", "join_group", "show_profile", "search",
-"search_people_directory", "ai_search_global", "menu_click", "join_waitlist" and "mint_token" (with `event_type: custom_action`).
-Filter `actions` with these lowercase verbs. **For "what changed", always pass `actions: create,
-update, delete, notify`** (and `approve` if approvals matter): member reads and searches are logged
-too, and without a filter the first pages are all reads. Leaving `notify` out drops every "member
-notified" write, which is a change too. With `surfaces` set to `mcp_admin` alone you need no
-`actions` filter, since Admin MCP reads leave no record.
+"search_people_directory", "ai_search_global", "menu_click", "join_waitlist" and "mint_token" (with
+`event_type: custom_action`). Filter `actions` with these lowercase verbs. **For "what changed",
+always pass `actions: create, update, delete, notify`** (and `approve` if approvals matter): member
+reads and searches are logged too, and without a filter the first pages are all reads. Leaving
+`notify` out drops every "member notified" write, which is a change too. With `surfaces` set to
+`mcp_admin` alone you need no `actions` filter, since Admin MCP reads leave no record.
 
 **A new entry can take up to a minute to appear.** If the admin asks about a change made seconds ago
 and it is missing, wait and look again before saying it is not there.
@@ -99,11 +99,10 @@ The surface tells you **where** an action came from: `backoffice`, `frontoffice`
 `api_admin`, `api_user`, `system`, a communication channel (`email`, `whatsapp`, `slack`, `teams`,
 `google_chat`, `discord`, `telegram`, `hivebrite_messaging`), and the two MCP surfaces.
 
-**MCP-originated writes are tagged distinctly:** `mcp_admin` for the Admin MCP and `mcp_user` for the
-User MCP. That is what makes
-"what has the AI done in my community?" a question you can start from — filter `surfaces` to
-`mcp_admin` and `mcp_user` and you get the recorded actions taken through an assistant, separable
-from back-office (`backoffice`) and API (`api_admin`) activity.
+**MCP-originated writes are tagged distinctly:** `mcp_admin` for the Admin MCP and `mcp_user` for
+the User MCP. That is what makes "what has the AI done in my community?" a question you can start
+from — filter `surfaces` to `mcp_admin` and `mcp_user` and you get the recorded actions taken
+through an assistant, separable from back-office (`backoffice`) and API (`api_admin`) activity.
 
 What the filter shows: Admin MCP writes and named actions (a "notify", for example) appear under
 `mcp_admin`, and its plain **reads** (listing members, reading the log itself) leave no record. On the
@@ -112,20 +111,20 @@ so filter `actions` to create, update and delete there.
 
 **Some Admin MCP writes are not recorded.** A few kinds of write made through the Admin MCP (a forum
 discussion, a membership type, a subscription, an email campaign, an event) can leave no row, and
-the list is not complete. So an empty
-`mcp_admin` result does not mean "the assistant did nothing". Before giving that answer, check the
-log against a write you know happened (one the admin remembers, or a record whose `created_at` and
-author you can read): if that write is missing too, that kind of change is not recorded in the log,
-and you say so. Then check the records themselves (the list tool for that content, newest first)
-rather than the log. "What has the assistant looked at" is not answerable on the Admin MCP.
+the list is not complete. So an empty `mcp_admin` result does not mean "the assistant did nothing".
+Before giving that answer, check the log against a write you know happened (one the admin remembers,
+or a record whose `created_at` and author you can read): if that write is missing too, that kind of
+change is not recorded in the log, and you say so. Then check the records themselves (the list tool
+for that content, newest first) rather than the log. "What has the assistant looked at" is not
+answerable on the Admin MCP.
 
 This comes up in two situations, and both deserve a straight answer:
 
 - **A security or compliance review** asking what the MCP integration can and has done. Answer with
   the filtered log, and add the structural facts: MCP actions carry their own surface when they are
-  recorded (not every Admin MCP write is, see above), and the Admin MCP exposes no delete tool except
-  `remove-trusted-external-domain`. One more worth stating: disconnecting
-  an assistant does not cut it off at once; its current access keeps working until it expires.
+  recorded (not every Admin MCP write is, see above), and the Admin MCP exposes no delete tool
+  except `remove-trusted-external-domain`. One more worth stating: disconnecting an assistant does
+  not cut it off at once; its current access keeps working until it expires.
 - **An admin who wants reassurance** after connecting an AI assistant. The filtered log shows what
   was recorded, attributed to their account. Say that some Admin MCP writes may not appear in it,
   and check the content itself for anything they want to confirm.
@@ -149,9 +148,9 @@ they show the before/after rather than paraphrasing them.
 
 **A worked trail:** after a member update made through the assistant (`find-user` by email,
 `get-user` to read the current values and keep them as the backup, then `update-user`, confirmed
-with the admin first), `list-audit-logs` filtered on that
-member as the resource and `surfaces: mcp_admin` shows the change, attributed to the admin, within
-about a minute. Use the same check to show an admin exactly what an assistant changed.
+with the admin first), `list-audit-logs` filtered on that member as the resource and
+`surfaces: mcp_admin` shows the change, attributed to the admin, within about a minute. Use the same
+check to show an admin exactly what an assistant changed.
 
 **What the log does not tell you:** why someone did something, or anything from before the Audit log
 add-on was activated on that community. Do not fill either gap with inference.
@@ -195,13 +194,13 @@ morning.
 
 ## Admins, roles and permissions
 
-- `list-admins` / `get-admin` — the roster: name, email, `admin_type` (`network` for a global
-  admin, `topic` for a group admin) and
-  `managed_topic_ids` for group admins, plus the linked member account. `per_page` is capped at 25.
-  Read the type from these two: `get-me` can return `admin_type: global` and, for a super admin,
-  an id that is not on the roster (`get-admin` answers 404). Find the signed-in admin by email in
-  `list-admins` instead. `admin_type` and `managed_topic_ids` can disagree (a global admin with
-  groups listed, a group admin with none): report both.
+- `list-admins` / `get-admin` — the roster: name, email, `admin_type` (`network` for a global admin,
+  `topic` for a group admin) and `managed_topic_ids` for group admins, plus the linked member
+  account. `per_page` is capped at 25. Read the type from these two: `get-me` can return
+  `admin_type: global` and, for a super admin, an id that is not on the roster (`get-admin` answers
+  404). Find the signed-in admin by email in `list-admins` instead. `admin_type` and
+  `managed_topic_ids` can disagree (a global admin with groups listed, a group admin with none):
+  report both.
 - `list-roles` / `get-role` — the **member** roles (the default one is "Member"), not admin
   permission sets.
 
@@ -266,4 +265,5 @@ date. Without the Audit log add-on, count the work done in the conversation inst
 - **Answer MCP-scope questions directly.** Recorded MCP actions carry the `mcp_admin` or `mcp_user`
   surface, though some Admin MCP writes leave no row (check against a known write); the only delete
   is removing a trusted domain; permissions are enforced on the MCP path.
-- **"What changed" means `actions: create, update, delete, notify`**, or reads fill the first pages and notifications are missed.
+- **"What changed" means `actions: create, update, delete, notify`**, or reads fill the first pages
+  and notifications are missed.

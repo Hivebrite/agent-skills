@@ -1,6 +1,6 @@
 {
   "name": "hivebrite-admin",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Skills for Hivebrite community admins: segmentation, events, briefings, health audits, membership, engagement, groups, mentoring, donations, comms, content and governance. Requires the Hivebrite Admin connector; some skills also use the Hivebrite User connector.",
   "author": {
     "name": "Hivebrite",

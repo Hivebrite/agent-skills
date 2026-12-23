@@ -52,7 +52,8 @@ For example, with `per_page: 1` and reading `pagination.total`:
 | Same conditions with `operator` at the root | **0** |
 | One branch alone | **1** |
 
-So the malformed form returns **zero, with no error**: the conditions are applied and ANDed. It is indistinguishable from a genuine empty result unless you know to check.
+So the malformed form returns **zero, with no error**: the conditions are applied and ANDed. It is
+indistinguishable from a genuine empty result unless you know to check.
 
 The correct form wraps the alternatives in a group:
 
@@ -104,14 +105,15 @@ below).
 Known select fields: `network_event_response` (`attend`, `maybe_attend`, `no_response`, `cancel`,
 `all`, for RSVP events) and `network_event_participation_status` (for ticketed events).
 
-**Custom fields take three parts: `customizable_attributes.<type>.<name>`.** `<name>` is the
-field's generated `name` (`_1a2b3c4d__Member_type` style) and `<type>` is its kind, one of `text`, `select`, `double_select`, `decimal` (Number), `date` or `boolean`:
-`list-user-data-fields` gives both (`name` and `type`), or read the `type` from
-`list-customizable-attributes` (`CustomizableAttribute::Select` is `select`, `Number` is `decimal`).
-For example `{"field": "customizable_attributes.select._1a2b3c4d__Member_type", "operator":
-"is_one_of", "value": ["Alumni"]}`. Operators follow the kind: list fields `is_one_of` /
-`is_none_of`, number fields `is_equal`, `is_between`, `is_greater_than_or_equal`, yes/no fields
-`is_true` / `is_false`, and `is_empty` / `is_not_empty` on each.
+**Custom fields take three parts: `customizable_attributes.<type>.<name>`.** `<name>` is the field's
+generated `name` (`_1a2b3c4d__Member_type` style) and `<type>` is its kind, one of `text`, `select`,
+`double_select`, `decimal` (Number), `date` or `boolean`: `list-user-data-fields` gives both (`name`
+and `type`), or read the `type` from `list-customizable-attributes` (`CustomizableAttribute::Select`
+is `select`, `Number` is `decimal`). For example
+`{"field": "customizable_attributes.select._1a2b3c4d__Member_type", "operator": "is_one_of", "value": ["Alumni"]}`.
+Operators follow the kind: list fields `is_one_of` / `is_none_of`, number fields `is_equal`,
+`is_between`, `is_greater_than_or_equal`, yes/no fields `is_true` / `is_false`, and `is_empty` /
+`is_not_empty` on each.
 
 **The tool's own description shows a two-part form (`customizable_attributes.<name>`): that form is
 dropped without an error**, and so is the attribute id in place of the name. Unlike an unknown field,
@@ -158,8 +160,7 @@ Use `is_none_of` for "did not register", and read `pagination.total` for the cou
 **Cancelled registrations count as registered.** An RSVP event with two live registrations and one
 cancelled one returns 3 members for `network_event_ids` `is_one_of` alone. Adding
 `network_event_response` `is_equal` `attend` returns the 2 still coming; `cancel` returns the 1 who
-cancelled. Without an event condition,
-`network_event_response` matches a reply on any event.
+cancelled. Without an event condition, `network_event_response` matches a reply on any event.
 
 ```json
 {"conditions": [

@@ -37,28 +37,28 @@ community.
 
 **Gather:**
 
-1. `list-groups` with `limit: 10` or less: each row is the whole group, with its signed cover
-   and logo links and its description, and no field can be left out, so lower the limit when
+1. `list-groups` with `limit: 10` or less: each row is the whole group, with its signed cover and
+   logo links and its description, and no field can be left out, so lower the limit when
    descriptions are long (a page past 100 KB fails). Each row carries `member_count`. Read
-   `pagination.total` for the number of groups, and set aside the ones with `published: false` — they are already out of members' sight.
-   If there are many more groups than a page or two, ask the admin to scope it (by category, or a
-   named shortlist) rather than walking every group.
+   `pagination.total` for the number of groups, and set aside the ones with `published: false` —
+   they are already out of members' sight. If there are many more groups than a page or two, ask the
+   admin to scope it (by category, or a named shortlist) rather than walking every group.
 2. Per group, and **only for the groups you will actually report on**, three counts, each one small
    call read from `pagination.total` (the member count is already on the row):
    - posts in the window: `list-posts` with `group_id` and `created_at` `gt` the window start,
      `per_page: 1` (with `group_id` it returns that group's posts only);
    - discussions in the window: `list-forum-discussions` with `group_ids` and `created_at_after`,
      `limit: 1`;
-   - the group's leaders: read `list-admins` once first; if no admin lists any
-     `managed_topic_ids`, skip this axis for every group (a 0 there means "not recorded", not "no
-     leader"). Otherwise `list-admins` with `managed_topic_id`, then check
-     whether any of them authored a post in the window (`list-posts` with `group_id` and `user_id`).
-     When the axis is skipped, say so and ask the admin who leads the groups you flag.
+   - the group's leaders: read `list-admins` once first; if no admin lists any `managed_topic_ids`,
+     skip this axis for every group (a 0 there means "not recorded", not "no leader"). Otherwise
+     `list-admins` with `managed_topic_id`, then check whether any of them authored a post in the
+     window (`list-posts` with `group_id` and `user_id`). When the axis is skipped, say so and ask
+     the admin who leads the groups you flag.
 
 **Watch the call budget.** Four or five calls per group across 80 groups is 400 calls, more than a
-session can hold.
-So: get the group list first, tell the admin how many there are, and agree a scope. For "which of
-my groups are dead", it is legitimate to check the largest 15 and say that is what you did.
+session can hold. So: get the group list first, tell the admin how many there are, and agree a
+scope. For "which of my groups are dead", it is legitimate to check the largest 15 and say that is
+what you did.
 
 **Score each group on three axes** — members who logged in recently, posts in the window, whether
 the group admin has posted. A group failing all three is the real finding; failing one is noise.
@@ -208,5 +208,4 @@ why, and the two or three things worth doing this week. Close on the outcome num
 - **Do not double-count.** The same member can legitimately appear in the churn lens and the
   renewal lens. Cross-reference and mention it — they are the priority, not a duplicate row.
 - **Watch for free-text fields.** Grouping members by a typed organization name has no filter, so it
-  means walking profiles. Warn about the cost before starting, and propose a
-  narrower scope.
+  means walking profiles. Warn about the cost before starting, and propose a narrower scope.

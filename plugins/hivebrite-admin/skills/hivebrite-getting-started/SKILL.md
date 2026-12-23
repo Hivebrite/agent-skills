@@ -149,8 +149,8 @@ to `"now"`); it takes a future date only to schedule, and refuses a past one. So
 `server_time` as `published_at` there: by the time it arrives it is already in the past. The
 `server_time` rule below is for the Admin MCP route only.
 
-**When the User MCP is not connected** and the admin wants to act as themselves, don't switch to the admin tool straight
-away. Invite them to connect it first, in one short, friendly step:
+**When the User MCP is not connected** and the admin wants to act as themselves, don't switch to the
+admin tool straight away. Invite them to connect it first, in one short, friendly step:
 
 > To do this as you, add the **Hivebrite User** connector for this same community and sign in with
 > your own member login (the one you use on the community site). Then ask me again and I will
@@ -183,8 +183,8 @@ MCP instead, under the admin's own member account:
    others). Take the current time from `server_time` in `get-mcp-context` and send it as
    `published_at`; leave `created_at` and `feedable_at` out so Hivebrite stamps them. A backdated
    post or comment appears in the past, out of order, as if it had been written then.
-4. **What has no admin route:** reactions, votes, bookmarks, following a member, a group or a forum thread, and stories.
-   For these, say so and list exactly what to click in the community.
+4. **What has no admin route:** reactions, votes, bookmarks, following a member, a group or a forum
+   thread, and stories. For these, say so and list exactly what to click in the community.
 
 Never guess the member id, and never use another member's id for the admin's own action.
 
@@ -239,9 +239,9 @@ Three rules that matter more than any map:
    - **Say it is final.** The connectors have no delete tools, by design, so nothing can be deleted
      in bulk by mistake. Two tools take members off a group or a user list
      (`bulk-update-group-members` and `bulk-update-user-list-users`): the people stay in the
-     community, and they are used only for the people the admin named. The other side is that a write cannot be undone from the assistant: a created
-     member, post, event or campaign stays until someone removes it in the back office, and an update
-     is only reversed by another update.
+     community, and they are used only for the people the admin named. The other side is that a
+     write cannot be undone from the assistant: a created member, post, event or campaign stays
+     until someone removes it in the back office, and an update is only reversed by another update.
    - **Keep a backup before updating.** Before changing existing records, save their current values
      (the id and every field about to change) to a local file, CSV or JSON, and tell the admin where it
      is: it is what a reverse update is built from. If files cannot be saved, list the current values in
@@ -253,9 +253,10 @@ Three rules that matter more than any map:
 2. **Use only the names and ids the tools give you.** Call tools exactly as the connector lists
    them; old or invented names (list-companies, list-network-events and the like) do not exist. Take
    every id from a tool's answer, never guess one. The same goes for links: most records (an event,
-   for example) come back with no link to their page, so give the title and id and say where to
-   find it in the community or the back office, rather than building an address. Before looping `find-user` over a file, check on
-   two or three rows which identifier the network actually fills in.
+   for example) come back with no link to their page, so give the title and id and say where to find
+   it in the community or the back office, rather than building an address. Before looping
+   `find-user` over a file, check on two or three rows which identifier the network actually fills
+   in.
 3. **Prefer the bulk tool.** When the task mutates more than one record of the same type and a
    `bulk-*` tool exists, use it rather than looping single calls. Besides the group and user-list
    membership tools (rule 1), there are twelve, and they fail in two different ways:
@@ -283,11 +284,12 @@ a page of records.
 
 The three habits that do most of the work:
 
-- **Always set the page size explicitly.** Start small (10–25). `per_page` is capped at 25, and
-  a larger value is refused rather than trimmed. Newer tools (events, forum, news, comments, most
-  User MCP lists, groups) page with `limit` and `offset`; `list-audit-logs` and `search-members`
-  (the member directory) take `page_size` and an `after` cursor. Where a tool takes `excluded_fields`, use it to drop heavy
-  fields; leave `full_profile` off `list-users` unless the question needs custom fields.
+- **Always set the page size explicitly.** Start small (10–25). `per_page` is capped at 25, and a
+  larger value is refused rather than trimmed. Newer tools (events, forum, news, comments, most User
+  MCP lists, groups) page with `limit` and `offset`; `list-audit-logs` and `search-members` (the
+  member directory) take `page_size` and an `after` cursor. Where a tool takes `excluded_fields`,
+  use it to drop heavy fields; leave `full_profile` off `list-users` unless the question needs
+  custom fields.
 - **Ask for a count, not a list.** If the question is "how many…", call the filtered `list-*` tool
   with `per_page: 1` and read `pagination.total`; for a trend, run the same count per window.
   Counting by paging through thousands of members is how you get both a wrong number and a dead
@@ -310,6 +312,9 @@ planning a workflow around it, so nothing stops halfway. Read
 [references/mcp-capability-map.md](references/mcp-capability-map.md): it records, module by module,
 what the tools do and what is done in the back office.
 
+Before telling an admin that something cannot be done at all, or giving an image size, search the
+help center (support.hivebrite.com) when the assistant can browse the web, and link the article.
+
 Never infer a parameter from the back-office UI: field names differ, and features visible in the
 interface are not always in the tool. If a capability is not in the tool's schema, it is done in the
 back office: say so up front.
@@ -321,10 +326,11 @@ What comes up most:
   off a group or a user list (`bulk-update-group-members`, `bulk-update-user-list-users`) leaves
   them in the community, and is done only for the people the admin named, after a yes. Cancel, unpublish
   or archive instead, and treat every write as permanent (Step 3, rule 1).
-- **A campaign goes to user lists.** `send-emailing-campaign` sends to the lists in `recipients.user_list_ids`: reuse a
-  list (`list-user-lists`) or create one for the send (`create-user-list`, then
-  `add-user-list-users`), see `comms-and-campaigns`. `notify-user` is not a way to write to
-  someone: it sends an invitation email to the community, with no message of your own.
+- **A campaign goes to user lists.** `send-emailing-campaign` sends to the lists in
+  `recipients.user_list_ids`: reuse a list (`list-user-lists`) or create one for the send
+  (`create-user-list`, then `add-user-list-users`), see `comms-and-campaigns`. `notify-user` is not
+  a way to write to someone: it sends an invitation email to the community, with no message of your
+  own.
 - **Files need an upload step.** Covers, logos, attachments and Media center files are uploaded
   with `presign-upload` and then referenced; the upload itself needs code execution with internet
   access. Without it, files are a back-office step. See `files-and-content-migration`.
@@ -419,8 +425,8 @@ connector and add it again, then start a new chat. Reconnecting alone may not re
 
   A one-off task (a moderation case, fixing one record, a lookup, an import, a file copy) skips the
   question: do the task. When the admin asks for no questions, or already named the goal, do not
-  ask: state in one line the outcome and number you assumed, and go on. Ranked, short lists with a reason each beat long ones; leaderboards exclude admins
-  and staff.
+  ask: state in one line the outcome and number you assumed, and go on. Ranked, short lists with a
+  reason each beat long ones; leaderboards exclude admins and staff.
 - **Drafts first.** When creating content that notifies members (events, news posts, campaigns),
   create it unpublished, show it, and let the admin publish deliberately. The same goes for pinning,
   booking and adding recipients; a bulk write gets a dry run listing who could not be matched.

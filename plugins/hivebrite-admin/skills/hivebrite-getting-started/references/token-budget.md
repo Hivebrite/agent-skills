@@ -1,9 +1,9 @@
 # Token budget and response sizing
 
-Hivebrite list tools return **complete records**; only a few
-(`get-customizable-page`, `list-emailing-campaigns` for email campaigns) take `excluded_fields` to drop heavy fields;
-`list-groups` returns the whole group with no way to drop a field, so keep its `limit` low. A
-single careless call can return a large payload, and there are two separate costs:
+Hivebrite list tools return **complete records**; only a few (`get-customizable-page`,
+`list-emailing-campaigns` for email campaigns) take `excluded_fields` to drop heavy fields;
+`list-groups` returns the whole group with no way to drop a field, so keep its `limit` low. A single
+careless call can return a large payload, and there are two separate costs:
 
 1. **The admin pays for the tokens.** Early testing showed six-figure token usage for tasks that
    sounded simple.
@@ -25,8 +25,10 @@ Never rely on the default. Start at 10–25, and at 3–5 on the image-heavy lis
   their mentors, mentees and matches, opportunity categories and custom fields, membership types and
   the other membership settings lists) and most User MCP lists, usually up to 100.
 - `page_size` and an `after` cursor: `list-audit-logs`, `search-users`, `list-group-members`,
-  `list-group-prospects`, `list-memberships` and `list-opportunities` (up to 100), and on the User MCP `search-members`, `list-comments`,
-  `list-notifications`, `list-schools`, `list-fields-of-study` and `list-education-degrees`. Pass the previous page's `end_cursor` as `after`.
+  `list-group-prospects`, `list-memberships` and `list-opportunities` (up to 100), and on the User
+  MCP `search-members`, `list-comments`, `list-notifications`, `list-schools`,
+  `list-fields-of-study` and `list-education-degrees`. Pass the previous page's `end_cursor` as
+  `after`.
 
 Where `excluded_fields` exists, use it: it cuts more than a smaller page does.
 
@@ -50,10 +52,10 @@ the same `pagination.total`, so this works for group memberships, members' membe
 
 For **trends**, run the same filtered count over each window and compare the totals.
 
-**The canonical failure:** a network with ~31,000 created users and ~6,000 activated ones was reported
-wrongly because the length of a user list was treated as the activated-member count. On another network the gap was
-14,983 records against 5,245 activated members. If a number will drive a decision, say
-where it came from.
+**The canonical failure:** a network with ~31,000 created users and ~6,000 activated ones was
+reported wrongly because the length of a user list was treated as the activated-member count. On
+another network the gap was 14,983 records against 5,245 activated members. If a number will drive a
+decision, say where it came from.
 
 ### 3. Filter server-side, always
 
@@ -68,9 +70,10 @@ profiles. Warn the admin about the cost before starting, and propose a narrower 
 
 > "Showing the first 50 of about 3,200 — want me to narrow this to a group or a date range?"
 
-That is a better answer than forty silent pagination calls. Two or three pages is reasonable. **Past about 10 pages of one list, stop**: narrow the question
-(a filter, a group, a date window) or say that a full export belongs in the back office. Never ask
-for a page past `pagination.total_pages`: it is refused, not answered empty.
+That is a better answer than forty silent pagination calls. Two or three pages is reasonable. **Past
+about 10 pages of one list, stop**: narrow the question (a filter, a group, a date window) or say
+that a full export belongs in the back office. Never ask for a page past `pagination.total_pages`:
+it is refused, not answered empty.
 
 Each connector also allows **about 150 calls a minute per person**. Past that, calls are refused
 with "Too many requests" until the minute rolls over. Stop the loop, wait about a minute, then
@@ -107,9 +110,9 @@ Before a workflow that touches many records, count the calls out loud in your he
 
 Prefer the `bulk-*` tools for multi-record writes; where none exists (`update-news-post`,
 `update-group`, `create-membership`, `cancel-membership`, `create-opportunity`,
-`renew-opportunity`), say the loop is expensive and agree a batch size with the admin
-before starting. One bulk call beats fifty single ones on both
-cost and reliability. They come in three kinds:
+`renew-opportunity`), say the loop is expensive and agree a batch size with the admin before
+starting. One bulk call beats fifty single ones on both cost and reliability. They come in three
+kinds:
 
 - **All-or-nothing** (one failure rolls back the batch): `bulk-create-users` and
   `bulk-update-users` (about 500 per call), `bulk-create-user-experiences` and

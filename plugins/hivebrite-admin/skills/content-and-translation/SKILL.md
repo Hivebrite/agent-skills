@@ -59,13 +59,13 @@ zh-Hant, ja, ko, he, pl, sv and more) — check the tool's enum rather than gues
 `en` and `en-GB` are distinct, which is exactly the dual-English setup some communities run.
 
 **Translating in place:** call the update tool with `locale` set to the target and the translated
-fields. The source language is preserved. This works for pages, news and events: the French subject and body of a news post are stored next
-to the untouched English. Files are shared by every language: attachments and embedded
-images belong to the post, not to one locale.
+fields. The source language is preserved. This works for pages, news and events: the French subject
+and body of a news post are stored next to the untouched English. Files are shared by every
+language: attachments and embedded images belong to the post, not to one locale.
 
-**One at a time.** Translation is one call per item, so a hundred-page site is a hundred calls, so for anything
-large: tell the admin the cost, agree a scope, and work through it in reviewed batches rather than
-launching a long unattended loop.
+**One at a time.** Translation is one call per item, so a hundred-page site is a hundred calls, so
+for anything large: tell the admin the cost, agree a scope, and work through it in reviewed batches
+rather than launching a long unattended loop.
 
 ## Checking translation coverage
 
@@ -85,8 +85,9 @@ a locale missing from that map is missing.
   25 posts.
 
 **Custom pages need a comparison.** `get-customizable-page` has no such option, so fetch each page
-in both locales and compare the text: page by page, an indication rather than proof, and costly. If the strings match, it is *probably* untranslated, but a short title
-legitimately identical across languages produces a false positive.
+in both locales and compare the text: page by page, an indication rather than proof, and costly. If
+the strings match, it is *probably* untranslated, but a short title legitimately identical across
+languages produces a false positive.
 
 **Say this plainly** when asked for a coverage audit. For pages, offer the diff approach with its caveat and a
 bounded scope, and be clear the output is an indication rather than a definitive list. A confident
@@ -113,6 +114,16 @@ and be linkable: recaps, announcements, member spotlights.
 `list-customizable-pages`, `get-customizable-page`. Good for durable reference content. Read a page
 with `excluded_fields` set to `content` and `short_description` unless you need its body: a page body
 is often too large and the call fails.
+
+- **Send `url` even for an ordinary page:** `create-customizable-page` and
+  `update-customizable-page` ask for it, so send `""`. They also take `owner_id`: for a community
+  page, the community's `network_id` from `get-mcp-context`.
+- **Hiding a page from the menu but keeping it:** set `display_private` and `display_public` to
+  `false`. A published page stays reachable by its address for whoever `accessible_status` allows;
+  `draft: true` is what takes it offline.
+- **An `<iframe>` loses its own `style`** when saved: it is replaced by one that stretches the frame
+  over its container. Wrap it in a `<div>` with `position: relative`, a width and a height, or it
+  covers the page.
 
 **Live-feed posts** — `create-post`, `update-post`. On the Admin MCP a post is published **in the
 name of the member in `user_id`** (required, the author of the post), not the organization's: use a
@@ -168,12 +179,12 @@ returned field unchanged, the file last), then pass `{"blob_id": …}` to the wr
 (copying between communities, large batches) are in `files-and-content-migration`. Without code
 execution, only link entries are possible: say so in the first reply.
 
-"Bulk upload these 200 PDFs" is possible with code execution: one `presign-upload` and one upload per
-file, then `bulk-create-media-files`, up to 100 files per call. Folders: `create-media-folder`,
+"Bulk upload these 200 PDFs" is possible with code execution: one `presign-upload` and one upload
+per file, then `bulk-create-media-files`, up to 100 files per call. Folders: `create-media-folder`,
 `bulk-create-media-folders`. **Moving** a file or a folder is `update-media-file` /
-`update-media-folder` with a new `parent_id`; list the items with their current and new folder,
-keep that list as the backup, and confirm before moving. Reads (`get-media-file`, `list-media-files`) carry the
-download and preview links inline.
+`update-media-folder` with a new `parent_id`; list the items with their current and new folder, keep
+that list as the backup, and confirm before moving. Reads (`get-media-file`, `list-media-files`)
+carry the download and preview links inline.
 
 **Auditing the Media center** is a useful read-only job: `list-media-files` and
 `list-media-folders` to find dead links, duplicates, and files parked outside any folder. Keep
@@ -193,22 +204,20 @@ Reasonable and cheap:
 - **All custom pages**, with titles and last-updated dates — find stale pages
 - **News by category** — spot gaps and over-served topics
 - **Media center structure** — dead links, unfiled files, empty folders
-- **Content that led nowhere** — for items that ask members to do something, check whether they
-  did it (registrations for the linked event with a `network_event_ids` condition on `list-users`,
-  or the linked group's members with `list-group-members`, both read from `pagination.total`).
-  These totals include members who registered or joined before the item went out, so record the
-  count when it is published and compare with that.
-  View counts are not returned by the tools; reactions and comments are a signal of reach, not
-  the result.
+- **Content that led nowhere** — for items that ask members to do something, check whether they did
+  it (registrations for the linked event with a `network_event_ids` condition on `list-users`, or
+  the linked group's members with `list-group-members`, both read from `pagination.total`). These
+  totals include members who registered or joined before the item went out, so record the count when
+  it is published and compare with that. View counts are not returned by the tools; reactions and
+  comments are a signal of reach, not the result.
 
-Bound every sweep (`per_page` is 25 at most; news, forum and media lists page with `limit`),
-report by section, and end with a recommendation per item: update,
-merge, archive or leave.
+Bound every sweep (`per_page` is 25 at most; news, forum and media lists page with `limit`), report
+by section, and end with a recommendation per item: update, merge, archive or leave.
 
 **Close a plan or audit on the outcome number** against its starting value (for example "the
-volunteering news series: the Volunteers group went from 40 to 54 members since 2 May"), with its area (*Member value*
-for content that helps members, *Admin gain* for a clean-up that saves upkeep) and a check-in
-date. Reactions and comments follow as supporting signals.
+volunteering news series: the Volunteers group went from 40 to 54 members since 2 May"), with its
+area (*Member value* for content that helps members, *Admin gain* for a clean-up that saves upkeep)
+and a check-in date. Reactions and comments follow as supporting signals.
 
 ## Rules
 

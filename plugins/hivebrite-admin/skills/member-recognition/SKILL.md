@@ -113,6 +113,13 @@ defensible claim; "most engaged" without what they did is not.
    contribution each in the draft ("your answer on finding a mentor in Lisbon"). A generic line
    ("brought energy to discussions") is not a thank-you: if nothing specific was found, say so and
    ask the admin what to thank them for.
+6. **Write only what the data shows.** Each line names what the person did, where the data says it
+   happened, and nothing more: no group or place the data doesn't give (comments in one forum are
+   not "across the feed"), no effect or ranking it doesn't show ("which brought so many of us
+   back", "one of the most-loved posts"), no praise of the content ("a clear place to get
+   answers"), no trait ("steady encouragement"), and no
+   "he" or "she" unless the profile gives it (use their name). Likes alone are not help: say so
+   rather than dressing them up.
 
 Present the ten with what drives their score, their current role, and the suggested next step.
 

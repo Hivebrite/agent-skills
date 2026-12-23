@@ -1,6 +1,6 @@
 ---
 name: event-lifecycle
-description: Run a Hivebrite event end to end — design it, create it as a draft, add tickets, capacity and registration questions, upload the cover image, scope it to groups, publish it deliberately, fill seats, reconcile attendance on the day, and follow up afterwards. Also covers duplicating an event into a recurring series. Use whenever the user wants to create, set up, organize, launch, duplicate, or run an event, add or check registrations and RSVPs, mark attendance, chase no-shows, or report on an event that has finished.
+description: Run a Hivebrite event end to end — design it, create it as a draft, add tickets, capacity and registration questions, upload the cover image, scope it to groups, publish it deliberately, fill seats, reconcile attendance on the day, and follow up afterwards. Also covers duplicating an event into a recurring series. Use whenever the user wants to create, set up, organize, launch, duplicate, or run an event, add or check registrations and RSVPs ("is this person registered?"), mark attendance, chase no-shows, or report on an event that has finished.
 metadata:
   category: Events and programs
 ---
@@ -328,10 +328,13 @@ registration on the event: `list-event-attendees-by-event` (ticketed) or `list-e
 (RSVP) with `id` and `member_id`. Give the status, the ticket and the registration date as returned:
 a seat carries only its `ticket_id` (name it from `list-event-tickets-by-event`), `created_at` is
 the booking date, and there is no cancellation date (`updated_at` is the closest, say so).
-If they are not registered, say so, and check whether they came to similar events:
-`list-event-attendees` with `member_id` and `check_in_status: show` (or `list-event-rsvps` with
-`check_in_status: attended`), matched against events of the same category (`list-events` with
-`category_ids`). Read-only; registering them is the dry run below.
+If they are not registered, say so first, then look up whether they came to similar events before
+answering, rather than offering to: `list-event-attendees` with `member_id` and
+`check_in_status: show` (or `list-event-rsvps` with `check_in_status: attended`), matched against
+events of the same category (`list-events` with `category_ids`). Give the result in one line,
+counting only events they attended or were checked in at; an RSVP alone is not attendance.
+Read-only; registering them is the dry run below. A lookup like this answers the question and
+nothing more: no outcome question, plan or check-in date.
 
 **Dry-run a list before registering anyone.** When the admin supplies names or emails, resolve each
 to a member (`find-user` or `list-users`) and check the event's existing registrations, then show

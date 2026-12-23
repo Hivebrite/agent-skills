@@ -63,13 +63,22 @@ The admin comes back with one or more check-in notes, from this skill or any oth
    it relies on a saved cohort file that is gone, say the number cannot be measured the same way,
    ask for the file, and give a labelled proxy at most: never rebuild a past cohort from
    `last_seen_at`, which holds only the latest sign-in.
+   For renewals, a membership that renewed during the period no longer expires in it: its
+   `expires_at` has moved on a period. Members due in the period are those whose `expires_at` is
+   still in it (not renewed) plus those whose `expires_at` is one period later and whose
+   `updated_at` falls in it (`updated_at` also moves on a cancellation or an edit, so say this part
+   is an indication).
 2. **For each number:** its area (*Organization outcome*, *Admin gain* or *Member value*, from the
    table in Play 1; always name it), starting value, today's value, the change, and what likely moved it: the
    plays run since (from the notes, or from the audit log with the Audit log add-on). Say "not
    evidenced" where nothing links an action to the change, rather than claiming it.
 3. **Decide per goal:** on track, keep going; behind, one action and the skill that does it;
    reached, set the next level or retire the goal.
-4. **Issue the next check-in note** with today's values as the new starting point.
+4. **End the answer with the next check-in note itself**, as a quoted block, with today's values
+   as the new starting point: the admin keeps the note, so a file path alone is not enough (save it
+   as a local file too when files can be saved). A cohort goal gets
+   its next cohort, defined the same way as of today (for example members away six months or more
+   on today's date), with its count; save its ids as the note did, without asking first.
 
 ## Play 3 — The value summary
 

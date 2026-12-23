@@ -18,6 +18,11 @@ commented in the 30 days after the play), or **forum discussions answered by ano
 Record today's value before acting, and pick the plays that move it. The shared rule is in
 `hivebrite-getting-started` ("Outcome first, then proof").
 
+**Put the outcome at the top of the answer**, before the segments and the plan: the question, or
+the outcome number you propose with today's value. A plan that ends with its success measure has
+the order wrong. Give today's value and leave the target to the admin: no target, benchmark or
+share ("25 to 40 of them", "top 20%") that the data doesn't give.
+
 **Close each play the same way:** the outcome number against today's value, the area (*Member
 value*, or *Organization outcome* when it feeds retention), and a 30-day check-in date. Likes,
 reactions and post counts are supporting signals, never the result.

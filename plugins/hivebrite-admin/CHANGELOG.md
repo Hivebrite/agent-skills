@@ -1,5 +1,14 @@
 # Changelog
 
+### 1.4.2
+
+- **Events** (`event-lifecycle`): when a member is not registered, the answer now includes their
+  attendance at similar events. Asking whether a person is registered now opens this skill.
+- **Engagement** (`boost-engagement`): the outcome comes first in the answer.
+- **Impact reviews** (`community-impact-review`): the next check-in note is shown in the answer, and
+  members who already renewed are counted among those who were due.
+- **Recognition** (`member-recognition`): thank-you drafts say only what the data shows.
+
 ### 1.4.1
 
 - **Email campaigns** (`comms-and-campaigns`): a campaign can be filed under an email category from
